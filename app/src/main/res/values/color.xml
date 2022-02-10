@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?> 
+<resources>          
+ <color name="pressed1">#959ca4</color> 
+ <color name="pressed2">#646d79</color>
+ 
+ <color name="focused1">#959ca4</color> 
+ <color name="focused2">#646d79</color> 
+  
+ <color name="default1">#686e77</color> 
+ <color name="default2">#40474f</color> 
+ <color name="default3">#0A0B0C</color> 
+ 
+ <color name="saveBtn">#70c656</color> 
+ <color name="saveText">#FFFFFF</color> 
+ 
+ <color name="gridBG1">#a1bbd5</color> 
+ <color name="gridBG2">#d6e2ec</color> 
+ 
+ <color name="gridBG3">#001F5C</color> 
+ <color name="gridBG4">#FFFFFF</color>
+  
+  <color name="black">#000000</color> 
+  
+ <color name="gridBG5">#141414</color> 
+ <color name="gridBG6">#373737</color> 
+ <color name="gridBG7">#cccccc</color> 
+ 
+ <color name="stroke">#A3A3A3</color> 
+ 
+ <color name="tbborder">#d2d2d2</color> 
+ <color name="th">#fbd9cf</color> 
+ <color name="th2">#fbd9cf</color> 
+ <color name="th3">#dcdcdc</color> 
+ <color name="td">#fafafa</color> 
+ <color name="read_th">#eeeeee</color> 
+ 
+ <color name="login_btn">#dee9ff</color> 
+ 
+ <color name="transparent">#00000000</color>
+ 
+ <color name="bg_top"   >#282f37</color>
+ <color name="bg_bottom">#1f2a3c</color>
+ <color name="bg_detail">#b1c9e3</color>
+ 
+ <color name="tab_on" >#d7605a</color>
+ <color name="tab_off">#808080</color>
+ 
+ <color name="input">#eeeeee</color>
+
+
+
+ <color name="custom_progress_background">#808080</color>
+ <color name="custom_progress_green_header">#ff99cc00</color>
+ <color name="custom_progress_green_progress">#ff669900</color>
+ <color name="custom_progress_green_progress_half">#7f669900</color>
+ <color name="custom_progress_orange_header">#ffffbb33</color>
+ <color name="custom_progress_orange_progress">#ffff8800</color>
+ <color name="custom_progress_orange_progress_half">#7fff8800</color>
+ <color name="custom_progress_blue_header">#ff33b5e5</color>
+ <color name="custom_progress_blue_progress">#ff0099cc</color>
+ <color name="custom_progress_blue_progress_half">#7f0099cc</color>
+ <color name="custom_progress_purple_header">#ffaa66cc</color>
+ <color name="custom_progress_purple_progress">#ff9933cc</color>
+ <color name="custom_progress_purple_progress_half">#7f9933cc</color>
+ <color name="custom_progress_red_header">#ffcc0000</color>
+ <color name="custom_progress_red_progress">#ffff4444</color>
+ <color name="custom_progress_red_progress_half">#7fff4444</color>
+
+
+</resources>

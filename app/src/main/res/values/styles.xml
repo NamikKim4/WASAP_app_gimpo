@@ -1,0 +1,31 @@
+<resources>
+
+    <!--
+        Base application theme, dependent on API level. This theme is replaced
+        by AppBaseTheme from res/values-vXX/styles.xml on newer devices.
+    -->
+    <style name="AppTheme.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    </style>
+
+    <style name="big" parent="AppTheme">
+        <item name="textsize">19sp</item>
+    </style>
+
+    <style name="middle" parent="AppTheme">
+        <item name="textsize">17sp</item>
+    </style>
+
+    <style name="small" parent="AppTheme">
+        <item name="textsize">15sp</item>
+    </style>
+
+    <style name="smallest" parent="AppTheme">
+        <item name="textsize">13sp</item>
+    </style>
+
+
+</resources>

@@ -1,0 +1,1096 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center|center_vertical"
+    android:paddingBottom="@dimen/activity_vertical_margin"
+    android:paddingLeft="@dimen/activity_horizontal_margin"
+    android:paddingRight="@dimen/activity_horizontal_margin"
+    android:paddingTop="@dimen/activity_vertical_margin"
+    android:id="@+id/rootLayout"
+    tools:context="kr.wasap.efos.hanil.HanilReadActivity" >
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentLeft="true"
+        android:layout_alignParentStart="true">
+
+	    <LinearLayout
+	        android:layout_width="match_parent"
+	        android:layout_height="40dp"
+	        android:background="@color/bg_top"
+            android:id="@+id/LinearLayout11">
+	
+	        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="47dp"
+            android:layout_height="match_parent"
+                android:src="@drawable/top_left_btn"
+                android:padding="2dp" />
+            <ImageView
+                android:id="@+id/btnDelete"
+                android:layout_width="49dp"
+                android:layout_height="match_parent"
+                android:src="@drawable/btndelete"
+                android:padding="2dp" />
+
+            <TextView
+	            android:id="@+id/logDate"
+	            android:layout_width="match_parent"
+	            android:layout_height="match_parent"
+	            android:layout_gravity="left|center"
+	            android:layout_weight="1"
+	            android:gravity="center"
+	            android:paddingLeft="1dp"
+	            android:textColor="@color/gridBG4"
+	            android:textSize="18sp"
+	            android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnChangeSuNo"
+                style="@style/Widget.AppCompat.Button.Colored"
+                android:layout_width="50dp"
+                android:layout_height="match_parent"
+                android:autoText="false"
+                android:background="@color/colorPrimary"
+                android:text="수번"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="match_parent"
+                android:id="@+id/WFImage"
+                android:padding="2dp"
+                android:scaleType="fitXY" />
+
+<!--            <ImageView
+                android:id="@+id/menu"
+                android:layout_width="28dp"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:cropToPadding="false"
+                android:src="@drawable/icon_more" />-->
+
+            <ImageView
+                android:id="@+id/menu"
+                android:layout_width="28dp"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="false"
+                android:src="@drawable/icon_more" />
+
+            <ImageView
+	            android:id="@+id/btnHome"
+	            android:layout_width="47dp"
+	            android:layout_height="match_parent"
+                android:src="@drawable/top_right_btn"
+                android:padding="2dp" />
+	
+	    </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#dce1e7">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#dce1e7"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+            <TextView
+                android:id="@+id/readClientNum"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="0.5dp"
+                android:layout_marginRight="0.5dp"
+                android:gravity="center"
+                android:layout_weight="1"
+                android:text="10-1-08-010-040006"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/txtJawonGubun"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="0.5dp"
+                android:gravity="left"
+                android:layout_weight="2.5"
+                android:text="상수"
+                android:textSize="16sp"
+                android:visibility="gone"/>
+            </LinearLayout>
+
+        </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:weightSum="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:layout_marginLeft="1dp"
+            android:layout_marginRight="1dp"
+            >
+
+            <TextView
+                android:id="@+id/readAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@color/gridBG4"
+                android:gravity="center_vertical"
+                android:singleLine="true"
+                android:paddingLeft="5dp"
+                android:text=""
+                android:textSize="19sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:layout_marginLeft="1dp"
+            android:layout_marginRight="1dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/textView99"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:background="@color/read_th"
+                android:gravity="center_vertical"
+                android:paddingLeft="5dp"
+                android:text="새주소"
+                android:textSize="19sp"
+                android:visibility="gone"/>
+
+            <TextView
+                android:id="@+id/NewAddress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@color/gridBG4"
+                android:gravity="center_vertical"
+                android:singleLine="true"
+                android:paddingLeft="5dp"
+                android:text=""
+                android:textSize="19sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:layout_marginLeft="1dp"
+            android:layout_marginRight="1dp" >
+
+            <TextView
+                android:id="@+id/readClientName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@color/gridBG4"
+                android:gravity="center_vertical"
+                android:paddingLeft="5dp"
+                android:singleLine="true"
+                android:text=""
+                android:textSize="19sp" />
+
+            <TextView
+                android:id="@+id/readTel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@color/gridBG4"
+                android:gravity="center_vertical"
+                android:singleLine="true"
+                android:paddingLeft="5dp"
+                android:text=""
+                android:textSize="19sp" />
+        </LinearLayout>
+
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#02829d"
+            android:paddingTop="2dp"
+            android:layout_marginLeft="1dp"
+            android:layout_marginRight="1dp" >
+        </LinearLayout>
+    </LinearLayout>
+
+
+        <ScrollView
+            android:id="@+id/scrollView1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fillViewport="true"
+            android:layout_weight="1" >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/gridBG4"
+                android:orientation="vertical"
+                android:paddingBottom="5dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:paddingTop="5dp" >
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#02829d"
+                    android:paddingTop="0dp" >
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="#dddddd"
+                        android:orientation="vertical" >
+
+
+
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="2dp"
+                            android:layout_marginLeft="1dp"
+                            android:layout_marginRight="1dp"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/txtPrevMemo1"
+                                android:layout_width="100dp"
+                                android:layout_height="wrap_content"
+                                android:background="@color/read_th"
+                                android:gravity="center_vertical"
+                                android:paddingLeft="5dp"
+                                android:text="이전메모"
+                                android:textSize="19sp"
+                                android:visibility="gone"/>
+
+                            <TextView
+                                android:id="@+id/txtPrevMemo"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@color/gridBG4"
+                                android:gravity="center_vertical"
+                                android:singleLine="true"
+                                android:paddingLeft="5dp"
+                                android:text=""
+                                android:textSize="19sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="2dp"
+                            android:layout_marginLeft="1dp"
+                            android:layout_marginRight="1dp"
+                            android:layout_weight="2.50">
+
+                            <TextView
+                                android:id="@+id/TextView10"
+                                android:layout_width="100dp"
+                                android:layout_height="wrap_content"
+                                android:background="@color/read_th"
+                                android:gravity="center_vertical"
+                                android:paddingLeft="5dp"
+                                android:singleLine="true"
+                                android:text="메모"
+                                android:textSize="19sp" />
+
+                            <TextView
+                                android:id="@+id/readPos"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@color/gridBG2"
+                                android:gravity="top|left"
+                                android:lines="1"
+                                android:paddingLeft="5dp"
+                                android:textSize="19sp" />
+                        </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="2dp"
+                                android:layout_marginLeft="1dp"
+                                android:layout_marginRight="1dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/TextView07"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@color/read_th"
+                                    android:gravity="center_vertical"
+                                    android:paddingLeft="5dp"
+                                    android:text="계량기 번호"
+                                    android:textSize="19sp"
+                                    android:visibility="gone"/>
+
+                                <TextView
+                                    android:id="@+id/readMeterNum"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@color/gridBG4"
+                                    android:gravity="center_vertical"
+                                    android:singleLine="true"
+                                    android:paddingLeft="5dp"
+                                    android:text=""
+                                    android:textSize="19sp" />
+
+                                <TextView
+                                    android:id="@+id/readChaMetDate"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@color/gridBG4"
+                                    android:gravity="center_vertical"
+                                    android:singleLine="true"
+                                    android:paddingLeft="5dp"
+                                    android:text="교체일자"
+                                    android:textSize="19sp"
+                                    android:layout_marginLeft="1dp"/>
+
+                                <TextView
+                                    android:id="@+id/TextView06"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@color/read_th"
+                                    android:gravity="center_vertical"
+                                    android:paddingLeft="5dp"
+                                    android:text="구경"
+                                    android:textSize="19sp"
+                                    android:visibility="gone"/>
+
+                                <TextView
+                                    android:id="@+id/readSize"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@color/gridBG4"
+                                    android:gravity="center_vertical"
+                                    android:singleLine="true"
+                                    android:paddingLeft="5dp"
+                                    android:text="13mm"
+                                    android:textSize="19sp"
+                                    android:layout_marginLeft="1dp"/>
+
+                                <TextView
+                                    android:id="@+id/TextView01"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@color/read_th"
+                                    android:gravity="center_vertical"
+                                    android:paddingLeft="5dp"
+                                    android:text="3개월 평균"
+                                    android:textSize="19sp"
+                                    android:visibility="gone"/>
+
+                                <TextView
+                                    android:id="@+id/readAverage"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@color/gridBG4"
+                                    android:gravity="center_vertical"
+                                    android:singleLine="true"
+                                    android:paddingLeft="5dp"
+                                    android:text="0"
+                                    android:textSize="19sp"
+                                    android:layout_marginLeft="1dp"/>
+                            </LinearLayout>
+
+
+
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="2dp"
+                                android:layout_marginLeft="1dp"
+                                android:layout_marginRight="1dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/TextView04"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@color/read_th"
+                                    android:gravity="center_vertical"
+                                    android:paddingLeft="5dp"
+                                    android:text="상수업종"
+                                    android:textSize="19sp"
+                                    android:visibility="gone"/>
+
+                                <TextView
+                                    android:id="@+id/readGJob"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@color/gridBG4"
+                                    android:gravity="center_vertical"
+                                    android:paddingLeft="5dp"
+                                    android:singleLine="true"
+                                    android:text="일반용"
+                                    android:textSize="19sp" />
+
+
+                                <TextView
+                                    android:id="@+id/TextView05"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@color/read_th"
+                                    android:gravity="center_vertical"
+                                    android:paddingLeft="5dp"
+                                    android:text="하수업종"
+                                    android:textSize="19sp"
+                                    android:visibility="gone"/>
+
+                                <TextView
+                                    android:id="@+id/readJob"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@color/gridBG4"
+                                    android:gravity="center_vertical"
+                                    android:singleLine="true"
+                                    android:paddingLeft="5dp"
+                                    android:text="일반용"
+                                    android:textSize="19sp"
+                                    android:layout_marginLeft="1dp"/>
+
+                                <TextView
+                                    android:id="@+id/TextView08"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@color/read_th"
+                                    android:gravity="center_vertical"
+                                    android:paddingLeft="5dp"
+                                    android:text="가구수"
+                                    android:textSize="19sp"
+                                    android:visibility="gone"/>
+
+                                <TextView
+                                    android:id="@+id/readFamilyNum"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@color/gridBG4"
+                                    android:gravity="center_vertical"
+                                    android:singleLine="true"
+                                    android:paddingLeft="5dp"
+                                    android:text="1"
+                                    android:textSize="19sp"
+                                    android:layout_marginLeft="1dp"/>
+
+                                <TextView
+                                    android:id="@+id/readONum"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@color/gridBG2"
+                                    android:gravity="center_vertical"
+                                    android:singleLine="true"
+                                    android:paddingLeft="5dp"
+                                    android:text="검침순로"
+                                    android:textSize="19sp"
+                                    android:layout_marginLeft="1dp"/>
+
+                            </LinearLayout>
+
+
+
+
+                        <!-- 20161207 계량기위치 입력 추가 -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="2dp"
+                            android:layout_marginLeft="1dp"
+                            android:layout_marginRight="1dp" >
+
+                            <TextView
+                                android:id="@+id/TextView11"
+                                android:layout_width="100dp"
+                                android:layout_height="wrap_content"
+                                android:background="@color/read_th"
+                                android:gravity="center_vertical"
+                                android:paddingLeft="1dp"
+                                android:singleLine="true"
+                                android:text="계량기위치"
+                                android:textSize="19sp"
+                                android:visibility="gone" />
+
+                            <TextView
+                                android:id="@+id/readMeterLoc"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@color/gridBG2"
+                                android:gravity="top|left"
+                                android:lines="1"
+                                android:paddingLeft="5dp"
+                                android:textSize="19sp"
+                                android:visibility="gone" />
+                        </LinearLayout>
+
+
+                            <requestFocus/>
+                        <ImageView
+                            android:id="@+id/arrow"
+                            android:layout_width="match_parent"
+                            android:layout_height="24dp"
+                            android:src="@drawable/icon_down_arrow"
+                            android:orientation="vertical"
+                            android:visibility="gone"/>
+
+                        <LinearLayout
+                            android:id="@+id/ll_container"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone"
+                            android:orientation="vertical">
+
+
+
+                            <ImageView
+                                android:id="@+id/arrow2"
+                                android:layout_width="match_parent"
+                                android:layout_height="24dp"
+                                android:src="@drawable/icon_up_arrow"
+                                android:orientation="vertical"/>
+
+
+                    </LinearLayout>
+                    </LinearLayout>
+                </RelativeLayout>
+
+                <TextView
+                    android:id="@+id/textView3"
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:layout_marginTop="8dp"
+                    android:background="#02829f" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#dbf0f5"
+                    android:orientation="horizontal" >
+
+                    <TextView
+                        android:id="@+id/textView9"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="fill_horizontal|top"
+                        android:layout_weight="0.92"
+                        android:gravity="center_vertical|center_horizontal"
+                        android:text="검침일"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="fill_horizontal|top"
+                        android:layout_weight="0.78"
+                        android:gravity="center_vertical|center_horizontal"
+                        android:text="지침"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="fill_horizontal|top"
+                        android:layout_weight="0.78"
+                        android:gravity="center_vertical|center_horizontal"
+                        android:text="사용량"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="fill_horizontal|top"
+                        android:layout_weight="0.7"
+                        android:gravity="center_vertical|center_horizontal"
+                        android:text="코드"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="fill_horizontal|top"
+                        android:layout_weight="0.7"
+                        android:gravity="center_vertical|center_horizontal"
+                        android:text="합차"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <kr.wasap.efos.company.ListViewScrollable
+                    android:id="@+id/logListTable"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/gridBG7"
+                    android:padding="1dp" >
+                </kr.wasap.efos.company.ListViewScrollable>
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:layout_marginLeft="2dp"
+            android:layout_marginRight="2dp"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/read_round"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="right"
+                android:orientation="horizontal"
+                android:weightSum="1">
+
+                <ImageView
+                    android:id="@+id/imageView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="103dp"
+                    android:layout_weight="1"
+                    android:background="@android:drawable/ic_menu_crop"
+                    android:clickable="true"
+                    android:scaleType="fitXY" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="#dddddd"
+                    android:gravity="right"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="1dp"
+                        android:background="@color/gridBG4"
+                        android:gravity="right"
+                        android:paddingBottom="4dp"
+                        android:paddingTop="4dp">
+
+                        <ImageView
+                            android:id="@+id/imageView1"
+                            android:layout_width="20dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="right"
+                            android:layout_marginLeft="2dp"
+                            android:layout_marginRight="5dp"
+                            android:src="@drawable/icon02" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="24dp"
+                            android:clickable="true"
+                            android:gravity="right"
+                            android:text="지침값 : "
+                            android:textSize="19sp" />
+
+                        <EditText
+                            android:id="@+id/readMeterValue"
+                            android:layout_width="98dp"
+                            android:layout_height="24dp"
+                            android:background="@drawable/input"
+                            android:inputType="numberDecimal"
+                            android:paddingLeft="10dp"
+                            android:maxLength="8"
+                            android:text="" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="1dp"
+                        android:background="@color/gridBG4"
+                        android:gravity="right"
+                        android:paddingBottom="4dp"
+                        android:paddingTop="4dp">
+
+                        <ImageView
+                            android:id="@+id/ImageView01"
+                            android:layout_width="20dp"
+                            android:layout_height="24dp"
+                            android:layout_marginLeft="2dp"
+                            android:layout_marginRight="5dp"
+                            android:gravity="right"
+                            android:src="@drawable/icon02" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="24dp"
+                            android:gravity="right"
+                            android:text="사용량 : "
+                            android:textSize="19sp" />
+
+                        <EditText
+                            android:id="@+id/readMeterAmount"
+                            android:layout_width="98dp"
+                            android:layout_height="24dp"
+                            android:background="@drawable/input"
+                            android:ems="10"
+                            android:enabled="false"
+                            android:inputType="numberDecimal"
+                            android:paddingLeft="10dp"
+                            android:maxLength="8"
+                            android:text=""
+                            android:textColor="#000000" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="1dp"
+                        android:background="@color/gridBG4"
+                        android:gravity="left"
+                        android:paddingBottom="4dp"
+                        android:paddingTop="4dp"
+                        android:weightSum="1">
+
+                        <!--<ImageView-->
+                            <!--android:id="@+id/ImageView02"-->
+                            <!--android:layout_width="20dp"-->
+                            <!--android:layout_height="24dp"-->
+                            <!--android:layout_marginLeft="2dp"-->
+                            <!--android:layout_marginRight="5dp"-->
+                            <!--android:src="@drawable/icon02" />-->
+
+                        <!--<TextView-->
+                            <!--android:id="@+id/textView4"-->
+                            <!--android:layout_width="wrap_content"-->
+                            <!--android:layout_height="26dp"-->
+                            <!--android:gravity="right"-->
+                            <!--android:text="코드   : "-->
+                            <!--android:textSize="19sp" />-->
+
+                        <Button
+                            android:id="@+id/btnReadCode"
+                            android:layout_width="70dp"
+                            android:layout_height="30dp"
+                            android:gravity="center_vertical"
+                            android:text="검침코드선택▼"
+                            android:layout_weight="0.5"
+                            android:textSize="15sp"
+                            android:background="@drawable/selector_button"/>
+
+                        <TextView
+                            android:id="@+id/readCode"
+                            android:layout_width="60dp"
+                            android:layout_height="wrap_content"
+                            android:background="@color/gridBG4"
+                            android:gravity="center_vertical"
+                            android:singleLine="true"
+                            android:paddingLeft="5dp"
+                            android:text="검침코드1234556778"
+                            android:layout_weight="0.5"
+                            android:textSize="19sp"
+                            android:layout_marginLeft="1dp"/>
+
+                        <!--<Spinner-->
+                            <!--android:id="@+id/readCode"-->
+                            <!--android:layout_width="92dp"-->
+                            <!--android:layout_height="28dp"-->
+                            <!--android:layout_marginRight="5dp"-->
+                            <!--android:layout_weight="0.76"-->
+                            <!--android:background="@drawable/left_input"-->
+                            <!--android:paddingLeft="2dp"-->
+                            <!--android:visibility="gone"/>-->
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="2dp"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="1dp"
+                android:orientation="horizontal"
+                >
+
+                <!--<TextView-->
+                    <!--android:layout_width="wrap_content"-->
+                    <!--android:layout_height="24dp"-->
+                    <!--android:layout_gravity="left"-->
+                    <!--android:clickable="true"-->
+                    <!--android:text="AS : "-->
+                    <!--android:textSize="15sp" />-->
+
+                <!--<Spinner-->
+                <!--android:id="@+id/ASCode"-->
+                <!--android:layout_width="100dp"-->
+                <!--android:layout_height="28dp"-->
+                <!--android:layout_gravity="left"-->
+                <!--android:layout_marginRight="5dp"-->
+                <!--android:background="@drawable/left_input"-->
+                <!--android:layout_weight="1"-->
+                <!--android:paddingLeft="2dp" />-->
+
+                <Button
+                    android:id="@+id/btnASCode"
+                    android:layout_width="18dp"
+                    android:layout_height="35dp"
+                    android:text="AS증상\n선택▼"
+                    android:gravity="top"
+                    android:layout_weight="0.5"
+                    android:textSize="15sp"
+                    android:background="@drawable/selector_button1"/>
+
+                <TextView
+                    android:id="@+id/txtASCode"
+                    android:layout_width="60dp"
+                    android:layout_height="28dp"
+                    android:background="@color/gridBG4"
+                    android:singleLine="true"
+                    android:paddingLeft="1dp"
+                    android:text="검침코드1234556778"
+                    android:layout_weight="0.5"
+                    android:textSize="17sp"
+                    android:layout_marginLeft="1dp"/>
+
+
+                <ImageView
+                    android:id="@+id/btnReadSave"
+                    android:layout_width="110dp"
+                    android:layout_height="35dp"
+                    android:layout_gravity="right"
+                    android:layout_marginLeft="5dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:src="@drawable/btn_save" />
+            </LinearLayout>
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/gridBG4">
+
+                <ImageView
+                    android:id="@+id/btnPrev"
+                    android:layout_width="75dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="10dp"
+                    android:clickable="true"
+                    android:gravity="center_vertical"
+                    android:src="@drawable/btn_prev" />
+
+
+                <ImageView
+                    android:id="@+id/btnNext"
+                    android:layout_width="75dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="15dp"
+                    android:clickable="true"
+                    android:gravity="center_vertical"
+                    android:src="@drawable/btn_next" />
+
+                <TextView
+                    android:id="@+id/txtClock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginTop="5dp"
+                    android:gravity="center_horizontal"
+                    android:text="2017-05-02 15:30 "
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="35dp"
+            android:background="@color/gridBG4"
+            android:id="@+id/fl_submenu1">
+
+            <ToggleButton
+                android:id="@+id/tbBluetoothStatus"
+                android:layout_width="30dp"
+                android:layout_height="35dp"
+                android:layout_margin="4dp"
+                android:gravity="center"
+                android:visibility="gone"
+                android:text="ToggleButton"
+                android:textOff=""
+                android:textOn="" />
+
+
+            <LinearLayout
+                android:id="@+id/btnDetail"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:background="@drawable/border"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:src="@drawable/icon_detail"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_margin="4dp"
+                    android:gravity="center"
+                    android:text="@string/detail" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/topChenap"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:background="@drawable/border"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/iv_Chenap"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:src="@drawable/icon_chenap_off"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_margin="4dp"
+                    android:gravity="center"
+                    android:text="@string/chenap" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/topMemo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:background="@drawable/border"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/iv_topMemo"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:src="@drawable/icon_memo_off"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_margin="4dp"
+                    android:gravity="center"
+                    android:text="@string/memo" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/topCamera"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:background="@drawable/border"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/iv_topCamera"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:src="@drawable/icon_camera"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_margin="4dp"
+                    android:gravity="center"
+                    android:text="카메라" />
+            </LinearLayout>
+
+
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:background="@drawable/bg_bottom"
+            android:id="@+id/fl_submenu2">
+
+            <Button
+                android:id="@+id/btnList"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bottom_nav01" />
+
+            <Button
+                android:id="@+id/btnSearch"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bottom_nav02" />
+
+            <Button
+                android:id="@+id/btnStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bottom_nav03" />
+
+            <Button
+                android:id="@+id/btnUpdate"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bottom_nav04" />
+
+            <Button
+                android:id="@+id/btnLogout"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bottom_nav05" />
+        </LinearLayout>
+
+
+    </LinearLayout>
+
+</RelativeLayout>

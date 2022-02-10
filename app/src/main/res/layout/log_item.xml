@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:background="@color/stroke"
+     >
+
+    <TextView
+        android:id="@+id/logDate"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="1dp"
+        android:layout_marginRight="1dp"
+        android:layout_weight="1.2"
+        android:background="@color/gridBG4"
+        android:gravity="center"
+        android:text="검침일"
+        android:textSize="19sp" />
+
+    <TextView
+        android:id="@+id/listLogMeter"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="1dp"
+        android:layout_marginRight="1dp"
+        android:layout_weight="1"
+        android:background="@color/gridBG4"
+        android:gravity="center"
+        android:text="지침값" 
+        android:textSize="19sp"
+        />
+
+    <TextView
+        android:id="@+id/logUsage"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="1dp"
+        android:layout_marginRight="1dp"
+        android:layout_weight="1"
+        android:background="@color/gridBG4"
+        android:gravity="center"
+        android:text="사용량"
+        android:textSize="19sp"
+        />
+
+    <TextView
+        android:id="@+id/logCode"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="1dp"
+        android:layout_marginRight="1dp"
+        android:layout_weight="0.7"
+        android:background="@color/gridBG4"
+        android:gravity="center"
+        android:text="코드"
+        android:textSize="19sp"
+        />
+
+    <TextView
+        android:id="@+id/logAmount"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="1dp"
+        android:layout_weight="1.1"
+        android:background="@color/gridBG4"
+        android:gravity="center"
+        android:text="합차"
+        android:textSize="19sp" />
+</LinearLayout>

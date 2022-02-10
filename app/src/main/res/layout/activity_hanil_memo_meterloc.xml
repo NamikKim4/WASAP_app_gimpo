@@ -1,0 +1,225 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:id="@+id/memo_container"
+    tools:context="kr.wasap.efos.hanil.HanilMemoMemoActivity" >
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+
+            android:orientation="vertical" >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="5dp" >
+
+                <ImageView
+                    android:id="@+id/imageView1"
+                    android:layout_width="20dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="4dp"
+                    android:src="@drawable/icon02" />
+
+                <TextView
+                    android:id="@+id/textView1"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:text="계량기위치"
+                    android:textSize="20sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/tab_on"
+                android:orientation="vertical"
+                android:paddingTop="2dp" >
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#A3A3A3"
+                    android:orientation="vertical" >
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:visibility="gone"
+                        android:layout_height="50dp" >
+
+                        <TextView
+                            android:id="@+id/textView3"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginBottom="1dp"
+                            android:layout_marginRight="1dp"
+                            android:layout_weight="0.3"
+                            android:background="@color/th"
+                            android:gravity="center"
+                            android:text="영상"
+                            android:textSize="19sp" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginBottom="1dp"
+                            android:layout_weight="0.7"
+                            android:background="#FFFFFF" >
+
+                            <Spinner
+                                android:id="@+id/memoReadCode"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_margin="5dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/right_input" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp" >
+
+                        <TextView
+                            android:id="@+id/textView2"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginBottom="1dp"
+                            android:layout_marginRight="1dp"
+                            android:layout_weight="0.3"
+                            android:background="@color/th"
+                            android:gravity="center"
+                            android:text="이전 위치"
+                            android:textSize="19sp" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginBottom="1dp"
+                            android:layout_weight="0.7"
+                            android:background="@color/gridBG4" >
+
+                            <EditText
+                                android:id="@+id/memoOldMeterLoc"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_margin="5dp"
+                                android:layout_marginBottom="1dp"
+                                android:background="@drawable/input"
+                                android:ems="10"
+                                android:enabled="false"
+                                android:gravity="left|top"
+                                android:inputType="textMultiLine"
+                                android:lines="3" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp" >
+
+                        <TextView
+                            android:id="@+id/labelNewMeterLoc"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginBottom="1dp"
+                            android:layout_marginRight="1dp"
+                            android:layout_weight="0.3"
+                            android:background="@color/th"
+                            android:gravity="center"
+                            android:text="변경 위치"
+                            android:textSize="19sp" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginBottom="1dp"
+                            android:layout_weight="0.7"
+                            android:background="@color/gridBG4" >
+
+                            <EditText
+                                android:id="@+id/memoNewMeterLoc"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_margin="5dp"
+                                android:layout_weight="0.7"
+
+                                android:background="@color/input"
+                                android:ems="10"
+                                android:gravity="left|top"
+                                android:inputType="textMultiLine"
+                                android:lines="3" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_margin="5dp"
+                android:layout_weight="1" >
+
+                <Spinner
+                    android:id="@+id/memoSangYonguMeterLoc"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/left_input"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="bottom"
+                android:orientation="vertical" >
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" >
+
+                    <ImageView
+                        android:id="@+id/btnCopy"
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginRight="10dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:src="@drawable/btn_copy"
+                        android:visibility="gone"/>
+
+                    <ImageView
+                        android:id="@+id/btnSave"
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
+                        android:layout_marginRight="10dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:src="@drawable/btn_save02" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+
+    <!-- <Button -->
+    <!-- android:id="@+id/btnSave" -->
+    <!-- android:layout_width="match_parent" -->
+    <!-- android:layout_column="0" -->
+    <!-- android:layout_columnSpan="2" -->
+    <!-- android:layout_gravity="left|bottom" -->
+    <!-- android:layout_marginBottom="1dp" -->
+    <!-- android:layout_row="3" -->
+    <!-- android:background="@drawable/savebtn" -->
+    <!-- android:drawableLeft="@drawable/content_save" -->
+    <!-- android:text="@string/save" -->
+    <!-- android:textColor="@color/saveText" /> -->
+
+</LinearLayout>

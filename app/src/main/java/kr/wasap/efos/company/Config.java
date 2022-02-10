@@ -1,0 +1,168 @@
+package kr.wasap.efos.company;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.SoundPool;
+import android.os.Environment;
+
+import java.io.File;
+import java.io.FileInputStream;
+
+import kr.wasap.efos.R;
+import kr.wasap.efos.dao.SearchDAO;
+import kr.wasap.efos.db.DbHelper;
+
+/**
+ * Created by jeon on 2016-07-15.
+ */
+public class Config {
+    public static final boolean isRelease = false ;
+
+    public static int style = 15;
+    public static final int   [] styles     = {21,19,17,15,13,11};
+    public static final String[] styleTexts = {"크게"     , "보통"        , "작게"       , "가장 작게"     };
+
+    public static final String[] alState = {"전체"     , "완료"        , "미검"    ,"메모"   ,  "영상", "AS", "체납", "증감","카메라"  }; //20190207
+    public static final String[] MeterLocState = {"", "정문 좌측", "정문 우측", "정문 중간 우측", "정문 중간 좌측", "정문 후미 좌측", "정문 후미 중간", "정문 후미 우측"  }; //계량기상용구
+    public static final String[] MemoState = {"", "업종 변경", "구경 변경", "기물번호 변경", "사용량과다 누수의심 고지", "부재시 사용량과다 누수의심 메모 부착", "부재로인한 미검침메모 부착", "동파안내", "체납단수안내문 부착"  }; //메모상용구
+    public static final String[] InjSayuState = {"","계기 고장 3개월 평균","부재(접근불가)","계기위 물건적재, 주차 등","기타", "주차 또는 물건적재", "검침시스템 오류", "부재" }; //인정사유상용구
+
+    public static final String[] UPCODE = {"",         "01",   "02",   "03",     "08"}; //업종코드
+    public static final String[] UPCODE_NAME = {"", "가정용","일반용","욕탕용", "혼합용"}; //업종
+
+    public static final String[] HUPCODE = {"",          "21",   "22",     "23",     "28"}; //업종코드
+    public static final String[] HUPCODE_NAME = {"", "가정용", "일반용", "욕탕용", "혼합용"}; //업종
+
+    public static final String[] sizeCodeKeyList = {  "01",  "02",  "03",  "04",   "05",  "06",  "07",  "08",    "09",  "10",  "11"}; //구경코드
+    public static final String[] sizeCodeNameList = {"13mm", "20mm","25mm","40mm","50mm","75mm","100mm","150mm","200mm","250mm","32mm"}; //mm
+
+    public static final String[] asCode = {"00", "01" ,"02","03","04","05","06","07","08","09"   };
+    public static final String[] asCodeName = {"정상", "번호오입력" ,"통신정지","통신안됨","영상불량","계량기교체","임의탈착","검침기파손","단자함파손","케이블단선"   };
+
+    public static final String path = Environment.getExternalStorageDirectory()+"/WASAP/";
+   // public static final String path = "/storage/sdcard1/Android/data/kr.wasap.mir.chuncheon/";
+    public static final String path2 = Environment.getExternalStorageDirectory()+"/WASAP";
+    // public static final String path = "/sdcard/WASAP/input/";
+
+    public static SearchDAO searchDAO;
+
+    @SuppressLint("SdCardPath")
+    public static String BACKUP_DB_INPUT_PATH(){
+        File rootFile =  new File(path,"/input");
+        if(!rootFile.exists()){
+            rootFile.mkdirs();
+        }
+        return new File(rootFile , DbHelper._DB_NAME).getPath();
+    }
+    public static String BACKUP_DB_OUTPUT_PATH(){
+        File rootFile =  new File(path,"/output");
+        if(!rootFile.exists()){
+            rootFile.mkdirs();
+        }
+        return new File(rootFile , DbHelper._DB_NAME).getPath();
+
+    }
+
+    //20161106
+    public static String getPicturePath()
+    {
+        File rootFile =  new File(path,"/picture");
+        if(!rootFile.exists())
+        {
+            rootFile.mkdirs();
+        }
+        return rootFile.getPath();
+    }
+    public static String getCameraPath(){
+        File rootFile =  new File(path,"/camera");
+        if(!rootFile.exists()){
+            rootFile.mkdirs();
+        }
+        return rootFile.getPath();
+    }
+    //20170124 sign 폴더 추가
+    public static String getSignPath(){
+        File rootFile =  new File(path,"/sign");
+        if(!rootFile.exists()){
+            rootFile.mkdirs();
+        }
+        return rootFile.getPath();
+    }
+    public static Bitmap urlToBitmap(String uri){
+        FileInputStream  fis = null;
+        try {
+            fis = new FileInputStream(uri);
+            byte[] bytes = new byte[fis.available()];
+            fis.read(bytes);
+
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = 2;
+            return  BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+        } catch (Exception e) {
+        } finally {
+            if(fis!=null) {
+                try {
+                    fis.close();
+                } catch (Exception e) {
+                }
+            }
+        }
+        return null;
+    }
+
+//20161108 //상수 하수 따로
+    public static String getUpJong(String UPJONG, Boolean sang){
+        if(sang) {
+            for (int i = 0; i < UPCODE_NAME.length; i++)
+            {
+                if (UPJONG.equals(UPCODE[i])) { return UPCODE_NAME[i]; }
+            }
+        } else {
+            for (int i = 0; i < HUPCODE_NAME.length; i++)
+            {
+                if (UPJONG.equals(HUPCODE[i])) { return HUPCODE_NAME[i]; }
+            }
+        }
+        return "";
+    }
+
+    public static String getGUCD(String MET_GUCD){
+        for(int i = 0 ;i < sizeCodeNameList.length;i++){
+            if(MET_GUCD.equals(sizeCodeKeyList[i])){
+                return sizeCodeNameList[i];
+            }
+        }
+        return "";
+    }
+
+    //public static SoundPool pool;
+    public static int numSound;
+    public static int[] numSoundId= new int[] {
+            R.raw.zero, R.raw.one, R.raw.two, R.raw.three, R.raw.four, R.raw.five, R.raw.six, R.raw.seven, R.raw.eight, R.raw.nine};
+
+    //숫자음 출력
+    public static void showSound(Context context, int num, SoundPool pool ){
+
+        //pool = new SoundPool(1, AudioManager.STREAM_MUSIC, 0);
+        numSound = pool.load(context, numSoundId[num], 1);
+
+//        pool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener(){
+//            @Override
+//            public void onLoadComplete(SoundPool pool, int sampleId, int status){
+//                pool.play(numSound, 1,1,1,0,1);
+//            }
+//        });
+
+
+        pool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
+            @Override
+            public void onLoadComplete(SoundPool soundPool, int sampleId, int status) {
+                soundPool.play(numSound, 1f, 1f, 0, 0, 1f);
+            }
+        });
+        // pool.play(numSound, 1,1,1,0,1);
+    }
+
+}

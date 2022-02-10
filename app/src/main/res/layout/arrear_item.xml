@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="35dp"
+    android:orientation="horizontal" >
+
+    <TextView
+        android:id="@+id/arrearDate"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="체납월"
+        android:textSize="19sp"
+        android:layout_weight="1"
+        android:background="#FFFFFF"
+        android:layout_marginRight="1dp"
+         />
+
+    <TextView
+        android:id="@+id/arrearFee4"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="체납금"
+        android:textSize="19sp"
+        android:layout_weight="1"
+        android:background="#FFFFFF"
+        />
+
+<!--
+    <TextView
+        android:id="@+id/arrearFee1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="상수도"
+        android:textSize="19sp"
+        android:layout_weight="1"
+        android:background="#FFFFFF"
+        />
+    <TextView
+        android:id="@+id/arrearFee2"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="하수도"
+        android:textSize="19sp"
+        android:layout_weight="1"
+        android:background="#FFFFFF"
+        />
+    <TextView
+        android:id="@+id/arrearFee3"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="지하수"
+        android:textSize="19sp"
+        android:layout_weight="1"
+        android:background="#FFFFFF"
+        />
+        -->
+
+</LinearLayout>

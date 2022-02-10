@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string-array name="help_titles">
+	    <item>수용가목록</item>
+		<item>검침 화면</item>
+		<item>상세정보 화면</item>
+		<item>수용가 검색 화면</item>
+		<item>자료송수신</item>
+		<item>검침현황 </item>
+		<item>공지사항</item>
+	</string-array>    
+	<string-array name="help_contents">
+		<item>검침 대상 수용가의 리스트 화면. 해당 수용가를 선택하여 지침값 입력 및 상세정보, 메모정보, 누적정보, 계량기 위치 등의 정보를 확인할 수 있다.</item>
+		<item>검침 대상 수용가의 수용가번호, 이름, 전화번호 등의 기본 정보와 계량기의 지침값, 사용량 입력, 영상검침단말기의 영상을 수신할 수 있다.</item>
+		<item>누적정보, 요금계산, 체납정보, 계량기의 위치, AS 정보, 메모내용 확인 등의 정보를 확인하고 저장할 수 있다.</item>
+		<item>수용가 번호, 이름, 주소, 전화번호 등의 정보를 입력하여 해당 수용가를 검색할 수 있다.</item>
+		<item>해당월의 검침대상자료, 수용가정보, 검침내역, 체납정보 등의 자료를 갱신하여 수신할 수 있으며, 검침완료된 정보를 서버로 송신할 수 있다.</item>
+		<item>해당월 검침완료 현황을 확인할 수 있다.</item>
+		<item>담당자로부터 수신되는 공지사항을 확인할 수 있다.</item>
+	</string-array>    
+</resources>

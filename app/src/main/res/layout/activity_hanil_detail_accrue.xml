@@ -1,0 +1,117 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/LinearLayout1"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context="${relativePackage}.${activityClass}" >
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="5dp" >
+
+        <ImageView
+            android:id="@+id/imageView1"
+            android:layout_width="20dp"
+            android:layout_height="match_parent"
+            android:layout_marginRight="4dp"
+            android:src="@drawable/icon02" />
+
+        <TextView
+            android:id="@+id/textView1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:text="누적정보"
+            android:textSize="20sp" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/tab_on"
+        android:orientation="vertical"
+        android:paddingTop="2dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/stroke"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="35dp"
+                android:layout_gravity="fill_horizontal|top"
+                android:layout_marginBottom="1dp"
+                android:layout_marginRight="1dp"
+                android:layout_weight="1.2"
+                android:background="@color/th"
+                android:gravity="center_vertical|center_horizontal"
+                android:text="검침일"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="35dp"
+                android:layout_gravity="fill_horizontal|top"
+                android:layout_marginRight="1dp"
+                android:layout_weight="1"
+                android:background="@color/th"
+                android:gravity="center_vertical|center_horizontal"
+                android:text="지침"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="35dp"
+                android:layout_gravity="fill_horizontal|top"
+                android:layout_marginRight="1dp"
+                android:layout_weight="1"
+                android:background="@color/th"
+                android:gravity="center_vertical|center_horizontal"
+                android:text="사용량"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="35dp"
+                android:layout_gravity="fill_horizontal|top"
+                android:layout_marginRight="1dp"
+                android:layout_weight="0.7"
+                android:background="@color/th"
+                android:gravity="center_vertical|center_horizontal"
+                android:text="코드"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="35dp"
+                android:layout_gravity="fill_horizontal|top"
+                android:layout_marginRight="1dp"
+                android:layout_weight="1.1"
+                android:background="@color/th"
+                android:gravity="center_vertical|center_horizontal"
+                android:text="합차"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ListView
+            android:id="@+id/logListTable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/gridBG4">
+
+        </ListView>
+    </LinearLayout>
+
+</LinearLayout>
