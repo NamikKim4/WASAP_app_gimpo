@@ -372,7 +372,7 @@ public class LoginActivity extends Activity
             rootFile.mkdirs();
         }
 
-        String [] fname = {"/input", "/output", "/picture","/camera", "/sign", "/backups", "/temp" };
+        String [] fname = {"/input", "/output", "/picture","/camera", "/sign", "/backups", "/temp" ,"/meterphoto"};
 
         for(int i=0; i<fname.length; i++){
             rootFile =  new File(Config.path, fname[i]);

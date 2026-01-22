@@ -85,6 +85,7 @@ public class Config {
     public static File getBackupsDir() { return new File(getBaseDir(), "backups"); }
     public static File getConsumedDir(){ return new File(getBaseDir(), "consumed"); }
     public static File getAutoBackupDir() { return new File(getBaseDir(), "autobackup"); }
+    public static File getMeterPhotoDir() { return new File(getBaseDir(), "meterphoto"); }     // ✅ 20260122 지침사진 폴더 추가
 
     /** 로그인 진입 시 한 번 호출해서 7개 하위 폴더를 모두 생성 */
     public static void ensureAllWASAPFolders(Context ctx) {
@@ -98,7 +99,7 @@ public class Config {
         // 하위 7개
         File[] children = new File[] {
                 getInputDir(), getOutputDir(), getPictureDir(), getCameraDir(),
-                getSignDir(), getBackupsDir(), getConsumedDir(), getAutoBackupDir()
+                getSignDir(), getBackupsDir(), getConsumedDir(), getAutoBackupDir(), getMeterPhotoDir()
         };
         for (File f : children) {
             if (!f.exists()) {
@@ -122,6 +123,14 @@ public class Config {
     //✅20251105 autoBackup 폴더 추가
     public static String getAutoBackupPath() {
         File rootFile = new File(path, "/autobackup");
+        if (!rootFile.exists()) {
+            rootFile.mkdirs();
+        }
+        return rootFile.getPath();
+    }
+    // ✅ 20260122 지침사진 폴더 추가
+    public static String getMeterPhotoPath() {
+        File rootFile = new File(path, "/meterphoto"); // 폴더명은 원하는대로
         if (!rootFile.exists()) {
             rootFile.mkdirs();
         }
