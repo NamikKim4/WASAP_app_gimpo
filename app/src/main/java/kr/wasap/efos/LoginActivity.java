@@ -11,19 +11,25 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.support.v4.content.ContextCompat;
-import android.support.v4.os.EnvironmentCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.os.EnvironmentCompat;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.nio.channels.FileChannel;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.List;
 
+import kr.wasap.efos.company.AutoBackup;
 import kr.wasap.efos.company.Config;
 import kr.wasap.efos.company.Helper;
 import kr.wasap.efos.company.JHelper;
@@ -47,8 +53,16 @@ public class LoginActivity extends Activity
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
+
+        Config.ensureAppExternalBase(this);
+        Config.ensureAllWASAPFolders(this);
+
+
         setContentView(R.layout.activity_login);
         context = this;
+
+// ✅ 앱 실행 시 autobackup 폴더 미리 생성
+        AutoBackup.initFolder(this);
 
         inputID = (EditText) findViewById(R.id.inputID);
         inputPW = (EditText) findViewById(R.id.inputPW);
@@ -57,29 +71,30 @@ public class LoginActivity extends Activity
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //TODO DB로 로그인.
-                if(inputID.getText().toString().isEmpty())
-                {
-                    JHelper.Toast(context,"아이디를 확인하세요.");
-                }
-                else if(inputPW.getText().toString().isEmpty()){
-                    JHelper.Toast(context,"비밀번호를를 확인하세요.");
-                }
-
-                boolean result = false;
-                try
-                {
-                    result = DbUser.getInstance(context).isLogin(inputID.getText().toString(),inputPW.getText().toString());
-                }
-                catch (Exception e)
-                {
-                    e.printStackTrace();
-                    JHelper.Toast(context,"자료정보가 존재 하지 않습니다. 자료를복사해주세요.\n경로 : "+Config.BACKUP_DB_INPUT_PATH());
+                if (inputID.getText().toString().isEmpty()) {
+                    JHelper.Toast(context, "아이디를 확인하세요.");
                     return;
                 }
-                if(DbUser.getInstance(context).getCount()==0)
-                {
-                    JHelper.Toast(context,"사용자 정보가 입력되지 않았습니다. 문의하시기 바랍니다.");
+                else if (inputPW.getText().toString().isEmpty()) {
+                    JHelper.Toast(context, "비밀번호를를 확인하세요.");
+                    return;
+                }
+
+                boolean result;
+                try {
+                    result = DbUser.getInstance(context).isLogin(
+                            inputID.getText().toString(),
+                            inputPW.getText().toString()
+                    );
+                }
+                catch (Exception e) {
+                    e.printStackTrace();
+                    JHelper.Toast(context, "자료정보가 존재 하지 않습니다. 자료를복사해주세요.\n경로 : " +
+                            Config.getInputDir().getAbsolutePath());
+                    return;
+                }
+                if (DbUser.getInstance(context).getCount() == 0) {
+                    JHelper.Toast(context, "사용자 정보가 입력되지 않았습니다. 문의하시기 바랍니다.");
                 }
                 else if(result)
                 {
@@ -97,32 +112,17 @@ public class LoginActivity extends Activity
             addShortcut(context);
         }
         setupPermission();
-
-        createDir();
-
         goDBCheck();
-
         NameSet();
     }
 
-    private void NameSet()
-    {
-        File data = Environment.getDataDirectory();
-        String currentDBPath = "//data//" + JHelper.getPackageName(context)
-                + "//databases//" + DbHelper._DB_NAME;
-
-        File currentDB = new File(data, currentDBPath);
-
+    private void NameSet() {
         boolean isTable = DbHelper.getInstance(context).isTable();
-        if(isTable)
-        {
-            String _name;
-            _name = DbUser.getInstance(context).getName();
-
+        if (isTable) {
+            String _name = DbUser.getInstance(context).getName();
             inputID.setText(_name);
             inputPW.requestFocus();
         }
-
     }
 
     private void addShortcut(Context context) {
@@ -153,146 +153,216 @@ public class LoginActivity extends Activity
         finish();
         startActivity(new Intent(context,MenuActivity.class));
     }
-    private void setupPermission()
-    {
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M){
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.BLUETOOTH},0);
+    private void setupPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_DENIED) {
+                requestPermissions(new String[]{Manifest.permission.BLUETOOTH}, 0);
             }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.BLUETOOTH_ADMIN) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.BLUETOOTH_ADMIN},0);
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADMIN) == PackageManager.PERMISSION_DENIED) {
+                requestPermissions(new String[]{Manifest.permission.BLUETOOTH_ADMIN}, 0);
             }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},0);
-            }
-            if(ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},0);
-            }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.ACCESS_WIFI_STATE) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.ACCESS_WIFI_STATE},0);
-            }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.CHANGE_WIFI_STATE) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.CHANGE_WIFI_STATE},0);
-            }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.CHANGE_NETWORK_STATE) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.CHANGE_NETWORK_STATE},0);
-            }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.ACCESS_NETWORK_STATE) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.ACCESS_NETWORK_STATE},0);
-            }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.INTERNET) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.INTERNET},0);
-            }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.INSTALL_SHORTCUT) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.INSTALL_SHORTCUT},0);
-            }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.DELETE_PACKAGES) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.DELETE_PACKAGES},0);
-            }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.CAMERA},0);
-            }
-            if(ContextCompat.checkSelfPermission(this,Manifest.permission.VIBRATE) == PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.VIBRATE},0);
+            // 앱 전용 외부폴더(getExternalFilesDir) 사용은 권한이 필요없지만,
+            // 레거시/호환을 위해 READ만 유지 (WRITE는 불필요)
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_DENIED) {
+                requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 0);
             }
         }
     }
     /**
      * DB 업데이트 확인.
      */
-    private void goDBCheck()
-    {
-        File dir = new File(Config.BACKUP_DB_INPUT_PATH());
+    private void goDBCheck() {
         boolean isTable = DbHelper.getInstance(context).isTable();
-        if(dir.exists()){
-            final AlertDialog.Builder alert = new AlertDialog.Builder(this);
-            alert.setTitle("자료 복사");
-            if(!isTable){
-                alert.setMessage("새로운 자료가 있습니다.");
-            }else {
-                alert.setMessage("새로운 자료가 있습니다. 기존 자료를 백업하시려면 '예'를 눌러주세요.");
-            }
-            final boolean finalIsTable = isTable;
-            alert.setPositiveButton("예", new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    if(finalIsTable) {
 
-                        File data = Environment.getDataDirectory();
-
-                        String currentDBPath = "//data//" + JHelper.getPackageName(context)
-                                + "//databases//" + DbHelper._DB_NAME;
-
-                        File currentDB = new File(data, currentDBPath);
-
-                        File backUpDB = new File(Config.path2, "/backups");
-                        if (!backUpDB.exists()) {
-                            backUpDB.mkdirs();
-                        }
-                        File backupDB = new File(backUpDB, String.valueOf("WASAP-" + Helper.getSystemCurrentday3() + ".sqlite"));
-                        try {
-                            backupDB.createNewFile();
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                            showError();
-                            return;
-                        }
-                        try {
-                            JHelper.fileCopy(currentDB, backupDB);
-
-                          //  NameSet();
-//                            finish();
-//                            startActivity(new Intent(context,LoginActivity.class));
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                            showError();
-                            return;
-                        }
-                        //JHelper.Toast(context, Config.BACKUP_DB_OUTPUT_PATH() + " 경로에 저장되었습니다.");
-                        JHelper.Toast(context, backupDB + " 경로에 저장되었습니다.");
-                    }
-
-                   if(!DbHelper.importDB(context)){
-                       showError();
-                   }
-                    finish();
-                    startActivity(new Intent(context, LoginActivity.class));
-                }
-            });
-            alert.setNegativeButton("아니오", new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    if(!DbHelper.importDB(context)){
-                        showError();
-                    }
-                    finish();
-                    startActivity(new Intent(context, LoginActivity.class));
-
-                }
-            });
-            alert.show();
+        if (!hasInputSqlite()) {
+            DbHelper.getInstance(context).close();
+            return;
         }
 
-        DbHelper.getInstance(context).close();//20161108
+        final AlertDialog.Builder alert = new AlertDialog.Builder(this);
+        alert.setTitle("자료 복사");
+        if (!isTable) {
+            alert.setMessage("새로운 자료가 있습니다.");
+        } else {
+            alert.setMessage("새로운 자료가 있습니다. 기존 자료를 백업하시려면 '예'를 눌러주세요.");
+        }
 
+        final boolean finalIsTable = isTable;
+        alert.setPositiveButton("예", new DialogInterface.OnClickListener() {
+            @Override public void onClick(DialogInterface dialog, int which) {
+
+                if (finalIsTable) {
+                    // 기존 DB 백업
+                    try {
+                        File data = Environment.getDataDirectory();
+                        String currentDBPath = "//data//" + JHelper.getPackageName(context)
+                                + "//databases//" + DbHelper._DB_NAME;
+                        File currentDB = new File(data, currentDBPath);
+
+                        // ✅ 백업 폴더도 Config 기준
+                        File backUpDBDir = Config.getBackupsDir();
+                        if (!backUpDBDir.exists()) backUpDBDir.mkdirs();
+                        File backupDB = new File(backUpDBDir, "WASAP-" + Helper.getSystemCurrentday() + ".sqlite");
+                        if (!backupDB.exists()) backupDB.createNewFile();
+                        JHelper.fileCopy(currentDB, backupDB);
+                        JHelper.Toast(context, "백업 완료: " + backupDB.getAbsolutePath());
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        JHelper.dialog(context, "백업 오류", e.getMessage());
+                        // 백업 실패해도 신규 설치는 계속 진행
+                    }
+                }
+
+                // 신규 자료 설치(직접 복사)
+                if (!installDatabaseFromInput()) return;
+
+                // 입력 파일 소비(삭제/이동)
+                consumeInputFiles();
+
+                // UI 갱신
+                NameSet();
+                JHelper.Toast(context, "자료가 반영되었습니다.");
+            }
+        });
+
+        alert.setNegativeButton("아니오", new DialogInterface.OnClickListener() {
+            @Override public void onClick(DialogInterface dialog, int which) {
+                // '아니오'여도 신규 자료는 설치(기존 동작 호환)
+                if (!installDatabaseFromInput()) return;
+
+                consumeInputFiles();
+                NameSet();
+                JHelper.Toast(context, "자료가 반영되었습니다.");
+            }
+        });
+
+        alert.show();
+        DbHelper.getInstance(context).close();
     }
+
+
+
 
     private void showError(){
         JHelper.dialog(context,"SD Card Error","SD 카드 마운트가 올바르지 않습니다.");
     }
+
+
+    /** 입력 폴더 (/.../WASAP/input) */
+    private File getInputDirLocal() {
+        // Config가 보장한 트리를 그대로 신뢰
+        File dir = Config.getInputDir();
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    /** 입력 폴더에 WASAP.sqlite가 있는지 */
+    private boolean hasInputSqlite() {
+        File dir = getInputDirLocal();
+        File target = new File(dir, "WASAP.sqlite"); // 정확한 파일명
+        return target.exists() && target.isFile();
+    }
+
+    /** 입력 폴더의 .sqlite 파일들 나열(진단용) */
+    private File[] listInputSqlites() {
+        File dir = getInputDirLocal();
+        File[] cands = dir.listFiles((d, n) -> n != null && n.toLowerCase().endsWith(".sqlite"));
+        return (cands == null) ? new File[0] : cands;
+    }
+
+    /** 입력 폴더에 있는 WASAP.sqlite를 앱 DB 경로로 직접 복사 설치 */
+    private boolean installDatabaseFromInput() {
+        File inputDir = getInputDirLocal();
+        File src = new File(inputDir, "WASAP.sqlite");
+        if (!src.exists()) {
+            StringBuilder sb = new StringBuilder("입력 파일이 없습니다.\n폴더: ")
+                    .append(inputDir.getAbsolutePath()).append("\n");
+            for (File f : listInputSqlites()) {
+                sb.append(" - ").append(f.getName()).append("\n");
+            }
+            JHelper.dialog(context, "입력 파일 없음", sb.toString());
+            return false;
+        }
+
+        // 앱 DB 목적지 (예: /data/data/kr.wasap.efos/databases/wasap.sqlite)
+        File dst = getDatabasePath(DbHelper._DB_NAME);
+        File dstDir = dst.getParentFile();
+        if (dstDir != null && !dstDir.exists()) dstDir.mkdirs();
+
+        // DB 닫기
+        try { DbHelper.getInstance(context).close(); } catch (Exception ignored) {}
+
+        // 복사
+        try {
+            copyFile(src, dst);
+        } catch (Exception e) {
+            e.printStackTrace();
+            JHelper.dialog(context, "복사 실패", "src: " + src.getAbsolutePath() +
+                    "\n-> dst: " + dst.getAbsolutePath() + "\n" + e.getMessage());
+            return false;
+        }
+
+        // 설치 후 간단 검증
+        try {
+            boolean ok = DbHelper.getInstance(context).isTable();
+            if (!ok) {
+                JHelper.dialog(context, "DB 검증 실패", "테이블을 확인할 수 없습니다. 파일이 손상되었을 수 있습니다.");
+                return false;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            JHelper.dialog(context, "DB 오픈 실패", e.getMessage());
+            return false;
+        }
+
+        return true;
+    }
+
+    /** 파일 카피 유틸 (FileChannel) */
+    private static void copyFile(File src, File dst) throws IOException {
+        FileInputStream inStream = null;
+        FileOutputStream outStream = null;
+        FileChannel inChannel = null;
+        FileChannel outChannel = null;
+        try {
+            inStream = new FileInputStream(src);
+            outStream = new FileOutputStream(dst);
+            inChannel = inStream.getChannel();
+            outChannel = outStream.getChannel();
+            long size = inChannel.size();
+            long pos = 0;
+            while (pos < size) {
+                long transferred = inChannel.transferTo(pos, size - pos, outChannel);
+                if (transferred <= 0) break;
+                pos += transferred;
+            }
+        } finally {
+            if (inChannel != null) try { inChannel.close(); } catch (Exception ignored) {}
+            if (outChannel != null) try { outChannel.close(); } catch (Exception ignored) {}
+            if (inStream != null) try { inStream.close(); } catch (Exception ignored) {}
+            if (outStream != null) try { outStream.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    /** import 성공 후 입력 파일을 소비(삭제/이동) -> 반복 팝업 방지 */
+    private void consumeInputFiles() {
+        File dir = getInputDirLocal();
+        File src = new File(dir, "WASAP.sqlite");
+        boolean deleted = false;
+        if (src.exists()) {
+            try { deleted = src.delete(); } catch (Exception ignored) {}
+        }
+        if (!deleted && src.exists()) {
+            try {
+                File quarantine = Config.getConsumedDir();
+                if (!quarantine.exists()) quarantine.mkdirs();
+                //noinspection ResultOfMethodCallIgnored
+                src.renameTo(new File(quarantine, src.getName() + ".done"));
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
 
 
     private void createDir()

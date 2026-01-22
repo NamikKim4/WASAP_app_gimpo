@@ -101,38 +101,47 @@ public class CameraAdapter extends ArrayAdapter {
         holder.iv_more.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
                 AlertDialog.Builder builder = new AlertDialog.Builder(context);
-                builder.setTitle("사진삭제").setMessage("선택한 사진을 삭제 하시겠습니까?").setCancelable(true)
+                builder.setTitle("사진삭제")
+                        .setMessage("선택한 사진을 삭제 하시겠습니까?")
+                        .setCancelable(true)
                         .setPositiveButton("확인", new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
-                                //                                JHelper.Toast(context,item.substring(33,47));
-                                long saveResult = DbSuinfo.getInstance(context).CameraN(item.substring(33,47));
+                                String SUY_NO = item.substring(33, 47).replace("_", "");
 
-                                if(saveResult == 1) {
+                                // Log SUY_NO value for debugging
+                                Log.d("onClick", "SUY_NO: " + SUY_NO);
+
+                                long saveResult = DbSuinfo.getInstance(context).CameraN(SUY_NO); //24.07.15 추가
+
+                                if (saveResult == 1) {
                                     File file = new File(item);
                                     array.remove(position);
-                                    file.delete();
-                                    notifyDataSetChanged();
-                                    JHelper.Toast(context,"삭제성공");
-                                }
-                                else{
-                                    JHelper.Toast(context,"삭제실패");
-                                }
+                                    boolean deleted = file.delete();
 
+                                    if (deleted) {
+                                        notifyDataSetChanged();
+                                        JHelper.Toast(context, "삭제성공");
+                                    } else {
+                                        JHelper.Toast(context, "파일 삭제 실패");
+                                    }
+                                } else {
+                                    JHelper.Toast(context, "삭제실패");
+                                }
                             }
                         })
                         .setNegativeButton("취소", new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
-
+                                // 취소 버튼 눌렀을 때의 동작 정의
                             }
                         });
 
                 AlertDialog dialog = builder.create();
                 dialog.show();
             }
+
 
 
 

@@ -42,9 +42,9 @@
 				android:layout_width="match_parent"
 				android:layout_height="24dp"
 				android:gravity="right"
-				android:text="김포 21.07.07"
+				android:text="김포[PM84] 26.01.22"
 				android:textColor="@color/gridBG4"
-				android:textSize="20dp" />1
+				android:textSize="20dp" />
 
         </LinearLayout>
 
@@ -145,3 +145,6 @@
         android:layout_height="50dp" />
 
 </LinearLayout>
+	<!--25.12.03 - AutoBackup 적용완료-->
+	<!--25.12.19 - FAQ와 안내문구 추가 적용완료-->
+	<!--26.01.22 - PM84 와이파이 통신오류 수정-->

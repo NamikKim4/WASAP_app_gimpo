@@ -101,6 +101,36 @@
 
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp" >
+
+                <View
+                    android:id="@+id/View08"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1" />
+
+                <View
+                    android:layout_width="220dp"
+                    android:layout_height="100dp" />
+
+                <Button
+                    android:id="@+id/btnfaq"
+                    android:layout_width="100dp"
+                    android:layout_height="100dp"
+                    android:layout_weight="0"
+                    android:background="@drawable/menu08" />
+
+                <View
+                    android:id="@+id/View09"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1" />
+
+            </LinearLayout>
+
 
             <TextView
                 android:layout_width="match_parent"

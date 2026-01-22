@@ -255,6 +255,7 @@ public class DbHelper extends SQLiteOpenHelper
             File currentDB = new File(data, currentDBPath);
             File backupDB = new File(backupDBPath);
             JHelper.fileCopy(currentDB, backupDB);
+            JHelper.Toast(context,"SQLite파일 자료내보내기 완료"); //✅자료내보내기 안내문구
         }
         catch (Exception e) {  }
     }

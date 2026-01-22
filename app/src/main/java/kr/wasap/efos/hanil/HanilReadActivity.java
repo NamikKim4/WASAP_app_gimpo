@@ -1,10 +1,30 @@
 package kr.wasap.efos.hanil;
 
+import android.Manifest;
+import android.app.ActivityManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
+import android.net.wifi.WifiConfiguration;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
+import android.net.wifi.WifiNetworkSpecifier;
+import android.os.Build;
+import android.os.Looper;
+import android.widget.Toast;
+import kr.wasap.efos.company.EFosWiFiService;
+
+
+
+
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnDismissListener;
 import android.content.Intent;
@@ -17,18 +37,18 @@ import android.graphics.Paint;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.SoundPool;
-import android.net.ConnectivityManager;
 import android.net.Uri;
-import android.net.wifi.WifiConfiguration;
-import android.net.wifi.WifiInfo;
-import android.net.wifi.WifiManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
 import android.speech.RecognizerIntent;
-import android.support.v4.app.FragmentActivity;
+
+import androidx.annotation.RequiresApi;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
+
+
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -57,7 +77,6 @@ import android.widget.PopupMenu;
 import android.widget.PopupMenu.OnMenuItemClickListener;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -86,6 +105,7 @@ import kr.wasap.efos.SortActivity;
 import kr.wasap.efos.StatusActivity;
 import kr.wasap.efos.UpdateDialog;
 import kr.wasap.efos.WiFiActivity;
+import kr.wasap.efos.company.AutoBackup;
 import kr.wasap.efos.company.Config;
 import kr.wasap.efos.company.EFosWiFiService;
 import kr.wasap.efos.company.Helper;
@@ -102,6 +122,7 @@ import kr.wasap.efos.db.DbSuChenap;
 import kr.wasap.efos.db.DbSuHistory;
 import kr.wasap.efos.db.DbSuinfo;
 import kr.wasap.efos.db.DbUser;
+import java.net.InetSocketAddress;
 
 
 @SuppressLint("SdCardPath")
@@ -111,6 +132,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     private static final int MODIFY_HISTORY   = 3;
 
     private static final String TAG = "Read";
+    private static final String TAG_CLASS = "HanilReadActivity";
 
     public static HanilReadActivity activity = null;
 
@@ -194,7 +216,10 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     boolean isActivityCreate = false, isGumCodeClick = false;;
     InjSayuDialog dlg;
     //////////////////////////////////////////// WiFi 추가 //////////////////////////////////////////////////////////////////
-
+    public static volatile Network currentNetwork;
+    // ConnectivityManager도 공요
+    public static ConnectivityManager sharedConnectivityManager;
+    private boolean receiverRegistered = false;
     /** 와이파이 관련 변수
      *
      * @param savedInstanceState
@@ -250,18 +275,22 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     private Boolean bChageSuNo; //수번변경
     Button btnChangeSuNo;       //수번변경
 
+    private volatile boolean isWifiActivityLaunching = false;
+    private boolean isNavigatingToAnotherHanilReadActivity = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_hanil_read);
+        setupPermission();
 
         try {
 
             activity = this;
 
             ba = BluetoothAdapter.getDefaultAdapter();
-            if(ba.getState() == BluetoothAdapter.STATE_TURNING_ON || ba.getState() == BluetoothAdapter.STATE_ON) ba.disable();
+            //if(ba.getState() == BluetoothAdapter.STATE_TURNING_ON || ba.getState() == BluetoothAdapter.STATE_ON) ba.disable();
 
             //region 수번변경
             btnChangeSuNo = (Button)findViewById(R.id.btnChangeSuNo);
@@ -549,26 +578,44 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
             mEFosWIFI.setOnChangeNetworkStatusListener(WiFiChangedListener);
             registerReceiver(mEFosWIFI, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
 
-            //region 20200904 저장된 네트워크 삭제하는 소스 추가 //안먹힘..
-//            List<WifiConfiguration> list = mWifiManager.getConfiguredNetworks();
-//            for(WifiConfiguration i : list){
-//                boolean b = mWifiManager.removeNetwork(i.networkId);
-//                mWifiManager.saveConfiguration();
+//            if (mWifiManager.getWifiState() == WifiManager.WIFI_STATE_DISABLED) {
+//                mWifiManager.setWifiEnabled(true);
+//                WifiAutoConnect();
+//            } else if ((mWifiManager.getWifiState() == WifiManager.WIFI_STATE_ENABLED) || (mWifiManager.getWifiState() == WifiManager.WIFI_STATE_ENABLING)) {
+//                wifiInfo = mWifiManager.getConnectionInfo();
 //
-//                JHelper.Toast(getApplicationContext(), i.networkId + " / " +i.SSID + " = "+b);
-//            }
-            //endregion
+//                inSSID = wifiInfo.getSSID();
 
-            if (mWifiManager.getWifiState() == WifiManager.WIFI_STATE_DISABLED) {
-                mWifiManager.setWifiEnabled(true);
-                WifiAutoConnect();
-            } else if ((mWifiManager.getWifiState() == WifiManager.WIFI_STATE_ENABLED) || (mWifiManager.getWifiState() == WifiManager.WIFI_STATE_ENABLING)) {
-                wifiInfo = mWifiManager.getConnectionInfo();
+            // ✅ Q+에서는 EFosWiFiService(ConnectivityAction) 사용하지 않음 (충돌 방지)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                mEFosWIFI = new EFosWiFiService(this);
+                mEFosWIFI.setOnChangeNetworkStatusListener(WiFiChangedListener);
+                registerReceiver(mEFosWIFI, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
+                receiverRegistered = true;
+            }
 
-                inSSID = wifiInfo.getSSID();
-
-                if (!(inSSID.equals("\"".concat(WIFISSID).concat("\"")))) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                // ✅ Android 10+에서는 앱이 Wi-Fi ON을 강제로 못 켜는 기기가 많음
+                if (!mWifiManager.isWifiEnabled()) {
+                    // 사용자에게 Wi-Fi 켜라고 유도 (패널 열기)
+                    startActivity(new Intent(android.provider.Settings.Panel.ACTION_WIFI));
+                    // 패널에서 켠 뒤 다시 돌아오면 WifiAutoConnect가 재호출되도록 onResume에서 한번 더 호출해도 됨
+                }
+                WifiAutoConnect(); // ✅ Q+는 SSID 비교/브로드캐스트 없이 바로 요청
+            }else {
+                // ✅ Android 9 이하: 기존 로직 유지
+                if (mWifiManager.getWifiState() == WifiManager.WIFI_STATE_DISABLED) {
+                    mWifiManager.setWifiEnabled(true);
                     WifiAutoConnect();
+                } else if ((mWifiManager.getWifiState() == WifiManager.WIFI_STATE_ENABLED)
+                        || (mWifiManager.getWifiState() == WifiManager.WIFI_STATE_ENABLING)) {
+
+                    wifiInfo = mWifiManager.getConnectionInfo();
+                    inSSID = wifiInfo.getSSID();
+
+                    if (!(inSSID.equals("\"".concat(WIFISSID).concat("\"")))) {
+                        WifiAutoConnect();
+                    }
                 }
             }
         }
@@ -580,7 +627,16 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     }
     //////////////////////////////////////////// WiFi 추가 //////////////////////////////////////////////////////////////////
 
-
+    private void setupPermission()
+    {
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+        {
+            if(ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)== PackageManager.PERMISSION_DENIED)
+            {
+                requestPermissions(new String[]{Manifest.permission.CAMERA},0);
+            }
+        }
+    }
 
     private void SuyonggaInfoBring(){
         //region 수번변경
@@ -762,6 +818,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
         //검침기수번이 13자리인데 일치하는 수용가가 없는 경우에만 한번 더 검침기수번 (0,2)+(3,10)과 수번 앞 12자리를 비교
         if (strSuNo.length() == 13 && Chk != 100) {
+
             for (i = 0; i < HanilListActivity.alSuList.size(); i++) {
                 suNo = strSuNo.substring(0,2)+strSuNo.substring(3);
                 if (HanilListActivity.alSuList.get(i).getSUY_NO().substring(0,12).equals(suNo)) {
@@ -790,6 +847,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
         }
         else
         {
+            isNavigatingToAnotherHanilReadActivity = true;
             HanilReadActivity.this.finish();
             startActivity(intent);
             // restart(suNo,i);
@@ -916,22 +974,70 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
         EFosWifiThread.interrupt();
     }
 
+//    private void WIFIACTIVITYSTART()
+//    {
+//
+//        new Thread (() -> {
+//            try {
+//                socket_close();
+//                if(bThreadYN == true) EFOSWIFIStop();
+//            } catch (Exception e) {
+//                Log.e(TAG_CLASS, "WIFIACTIVITYSTART 종료 정리 중 오류", e);
+//            }
+//        }).start();
+//
+//        Intent intent = new Intent(getApplicationContext(),WiFiActivity.class);
+//        //region 수번변경
+//        if(bChageSuNo == true)
+//        {
+//            intent.putExtra("bChangeSuNo", true);
+//            intent.putExtra("SuNo", suinfo.getSUY_NO());
+//        }
+//        else intent.putExtra("bChangeSuNo",false);
+//        //endregion
+//        startActivityForResult(intent, WIFI_ACTIVITY_START );
+//    }
+
     private void WIFIACTIVITYSTART()
     {
-        if(ba.getState() == BluetoothAdapter.STATE_TURNING_ON || ba.getState() == BluetoothAdapter.STATE_ON) ba.disable();
+        if (isWifiActivityLaunching) {
+            Log.w(TAG, "WIFIACTIVITYSTART ignored (이미 실행중!!)");
+            return;
+        }
+        isWifiActivityLaunching = true;
 
-        socket_close();
-        if(bThreadYN == true) EFOSWIFIStop();
+        if (mTimer != null) {
+            mTimer.removeMessages(WIFI_ACTIVITY_START);
+            mTimer.removeMessages(WIFI_DEV_CHECK + 1);
+            mTimer.removeMessages(WIFI_DEV_CHECK);
+        }
 
+        try {
+            socket_close();
+        } catch (Exception e) {
+            Log.e(TAG_CLASS, "WIFIACTIVITYSTART-socket_close 종료 정리 중 오류", e);
+        }
+        try {
+            if (bThreadYN) EFOSWIFIStop();
+        } catch (Exception e) {
+            Log.e(TAG_CLASS, "WIFIACTIVITYSTART-EFOSWIFIStop 종료 정리 중 오류", e);
+        }
+
+        // 바로 WiFiActivity 모달 실행
         Intent intent = new Intent(getApplicationContext(),WiFiActivity.class);
+
         //region 수번변경
-        if(bChageSuNo == true)
+        if(bChageSuNo)
         {
             intent.putExtra("bChangeSuNo", true);
             intent.putExtra("SuNo", suinfo.getSUY_NO());
         }
         else intent.putExtra("bChangeSuNo",false);
         //endregion
+
+//        socket_close();
+//        if(bThreadYN == true) EFOSWIFIStop();
+
         startActivityForResult(intent, WIFI_ACTIVITY_START );
     }
 
@@ -967,8 +1073,15 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
             serverAddr = InetAddress.getByName(ipaddr);
 
             socket_close();
-            socket = new DatagramSocket(PORT);
-            bConnected = true;
+            // ✅ 권장: 명시 바인딩(기존 PORT 유지)
+            socket = new DatagramSocket(null);
+            socket.setReuseAddress(true);
+            socket.bind(new InetSocketAddress(PORT));
+
+            // ✅ 핵심: requestNetwork로 받은 Wi-Fi(Network)에 소켓을 묶는다
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && currentNetwork != null) {
+                currentNetwork.bindSocket(socket);
+            }            bConnected = true;
 
             _mutex.lock();
             Wifi_Main = WIFI_DEVICE_CHECK_PROCESS;
@@ -979,19 +1092,23 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
         } catch (IOException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
+        }catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
-    private void socket_close()
-    {
-        if(socket != null)
-        {
-            if(!socket.isClosed())
+    private void socket_close() {
+        try {
+            if (socket != null && !socket.isClosed()) {
                 socket.close();
+                Log.d("HanilWiFi", "🧹 DatagramSocket 정상 close()");
+            }
+            socket = null;
+            bConnected = false;
+            try { Thread.sleep(400); } catch (InterruptedException ignored) {}
+        } catch (Exception e) {
+            Log.e("HanilWiFi", "⚠️ socket_close() 중 오류", e);
         }
-        socket = null;
-        bConnected = false;
-
     }
 
     private void socket_process()
@@ -1009,6 +1126,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
         @Override
         public void OnChanged(int status) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return;
             switch (status)
             {
                 case EFosWiFiService.NTW_CONNECTED:
@@ -1030,27 +1148,19 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
                     break;
 
                 case EFosWiFiService.NTW_CONNECTING:
-                    Log.i("","[EFosWIFISERVICE]NTW_CONNECTING");
                     break;
 
                 case EFosWiFiService.NTW_DISCONNECTED:
-                    Log.i("","[EFosWIFISERVICE]NTW_DISCONNECTED");
-
                     WFImage.setBackground(getResources().getDrawable(R.drawable.wifioff));
-                    //              setWFStatus("WIFI 연결이 해제 되었습니다.");
-
-
                     if(bThreadYN == true) EFOSWIFIStop();
 
                     socket_close();
                     break;
 
                 case EFosWiFiService.NTW_DISCONNECTING:
-                    Log.i("","[EFosWIFISERVICE]NTW_DISCONNECTING");
                     break;
 
                 case EFosWiFiService.NTW_SUSPENDED:
-                    Log.i("","[EFosWIFISERVICE]NTW_SUSPENDED");
                     break;
 
                 case EFosWiFiService.NTW_UNKNOWN:
@@ -1066,44 +1176,146 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
     }
 
-    private void WifiAutoConnect()
-    {
-        //setWFStatus("WIFI 연결 중 입니다.");
-        WifiConfiguration wfc = new WifiConfiguration();
+    private ConnectivityManager mConnectivityManager;
+    private ConnectivityManager.NetworkCallback mNetworkCallback;
+    public void WifiAutoConnect() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 
-        wfc.SSID = "\"".concat(WIFISSID).concat("\"");
-        wfc.status = WifiConfiguration.Status.DISABLED;
-        wfc.priority = 40;
+            if (mConnectivityManager == null) {
+                mConnectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            }
 
-        /**
-         * 개방형 접속 비번 없는경우
-         */
-//        wfc.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE);
-//        wfc.allowedProtocols.set(WifiConfiguration.Protocol.RSN);
-//        wfc.allowedProtocols.set(WifiConfiguration.Protocol.WPA);
-//        wfc.allowedAuthAlgorithms.clear();
-//        wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.CCMP);
+            // WiFiActivity에서 사요알 수 있도록 공유
+            sharedConnectivityManager = mConnectivityManager;
 
-        /**
-         * 보안접속 wpa
-         */
+            // 이미 연결된 네트워크가 있으면 재사용
+            if (currentNetwork != null) {
+                Log.d("HanilReadActivity", "기존 네트워크 연결 재사용");
+                runOnUiThread(() -> {
+                    WFImage.setBackground(getResources().getDrawable(R.drawable.wifion));
+                    EFOSWIFIStart();
+                    try_Connect();
+                });
+                return;
+            }
 
-        wfc.allowedAuthAlgorithms.set(WifiConfiguration.AuthAlgorithm.OPEN);
-        wfc.allowedProtocols.set(WifiConfiguration.Protocol.RSN);
-        wfc.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_PSK);
-        wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.CCMP);
-        wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.TKIP);
-        wfc.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.CCMP);
-        wfc.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.TKIP);
-        wfc.preSharedKey = "\"".concat(WIFIPASS).concat("\"");
+            // ✅ 이전 요청 정리
+            if (mNetworkCallback != null) {
+                try { mConnectivityManager.unregisterNetworkCallback(mNetworkCallback); } catch (Exception ignored) {}
+                mNetworkCallback = null;
+            }
+            currentNetwork = null;
 
-        mWifiManager.disconnect();
+            WifiNetworkSpecifier specifier = new WifiNetworkSpecifier.Builder()
+                    .setSsid(WIFISSID)
+                    .setWpa2Passphrase(WIFIPASS)
+                    .build();
 
-        int networkId = mWifiManager.addNetwork(wfc);
+            NetworkRequest request = new NetworkRequest.Builder()
+                    .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                    .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    .setNetworkSpecifier(specifier)
+                    .build();
 
-        if(networkId != -1) {
-            mWifiManager.enableNetwork(networkId, true);
+            mConnectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+
+            mNetworkCallback = new ConnectivityManager.NetworkCallback() {
+
+                @Override
+                public void onAvailable(Network network) {
+                    super.onAvailable(network);
+                    Log.d("HanilWiFi", "✅ onAvailable() — Wi-Fi 연결 성공");
+
+                    currentNetwork = network; // ✅ 소켓 바인딩에 사용
+
+                    runOnUiThread(() -> {
+                        WFImage.setBackground(getResources().getDrawable(R.drawable.wifion));
+                        EFOSWIFIStart();
+                        try_Connect();
+                    });
+                }
+
+                @Override
+                public void onUnavailable() {
+                    Log.e("HanilWiFi", "❌ onUnavailable() — Wi-Fi 연결 실패(매칭/권한/사용자거부/인터넷capability 등)");
+                    runOnUiThread(() -> {
+                        WFImage.setBackground(getResources().getDrawable(R.drawable.wifioff));
+                        customDialog("WIFI연결", "E-FosWiFi 연결에 실패했습니다.\nWi-Fi가 켜져있는지/권한 허용 여부를 확인하세요.");
+                    });
+                }
+
+                @Override
+                public void onLost(Network network) {
+                    super.onLost(network);
+                    Log.w("HanilWiFi", "❌ onLost() — Wi-Fi 끊김 감지, 포트 종료 준비");
+
+                    runOnUiThread(() -> {
+                        WFImage.setBackground(getResources().getDrawable(R.drawable.wifioff));
+                        WFImage.invalidate();
+                        Log.d("HanilWiFi", "🟠 UI off 표시 요청됨 (Thread: " + Thread.currentThread().getName() + ")");
+                    });
+
+                    new Thread(() -> {
+                        try {
+                            if (bThreadYN) EFOSWIFIStop();
+                            socket_close();
+
+                            if (mNetworkCallback != null) {
+                                try {mConnectivityManager.unregisterNetworkCallback(mNetworkCallback);
+                                    mNetworkCallback = null;
+                                } catch (Exception ignored) {}
+                            }
+                            currentNetwork = null;
+
+                            Log.d("HanilWiFi", "✅ onLost() - 네트워크 완전 해제 완료");
+                        } catch (Exception e) {
+                            Log.e("HanilWiFi", "⚠️ onLost() 처리 중 오류", e);
+                        }
+                    }).start();
+                }
+            };
+            // ✅ 타임아웃 권장(예: 15초)
+            mConnectivityManager.requestNetwork(request, mNetworkCallback, 15_000);
+            Log.d("HanilWiFi", "📡 requestNetwork 호출 완료");
+
+            return;
+        } else {
+            WifiConfiguration wfc = new WifiConfiguration();
+            wfc.SSID = "\"" + WIFISSID + "\"";
+            wfc.preSharedKey = "\"" + WIFIPASS + "\"";
+            wfc.status = WifiConfiguration.Status.DISABLED;
+            wfc.priority = 40;
+            wfc.allowedAuthAlgorithms.set(WifiConfiguration.AuthAlgorithm.OPEN);
+            wfc.allowedProtocols.set(WifiConfiguration.Protocol.RSN);
+            wfc.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_PSK);
+            wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.CCMP);
+            wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.TKIP);
+            wfc.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.CCMP);
+            wfc.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.TKIP);
+            mWifiManager.disconnect();
+
+            int netId = mWifiManager.addNetwork(wfc);
+            int networkId = mWifiManager.addNetwork(wfc);
+            if (networkId != -1) {
+                mWifiManager.enableNetwork(networkId, true);
+                mWifiManager.reconnect();
+            }
         }
+    }
+
+
+    //true : 사용자가 홈버튼을 눌렀을 때 또는 앱을 나갔을 때
+    //false : 나가지 않고 다른 activity로 이동한 경우
+    public static boolean isApplicationSentToBackground(final Context context){
+        ActivityManager am = (ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
+        List<ActivityManager.RunningTaskInfo> tasks = am.getRunningTasks(1);
+        if(!tasks.isEmpty()){
+            ComponentName topActivity = tasks.get(0).topActivity;
+            if(!topActivity.getPackageName().equals(context.getPackageName())){
+                return true;
+            }
+        }
+        return false;
     }
 
 
@@ -1134,7 +1346,12 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
                         if (rcv_cnt > 0) {
                             WiFi_Process = WIFI_DELAY;
 
-                            mTimer.sendEmptyMessageDelayed(WIFI_ACTIVITY_START, 10);
+                            // WifiActivity가 뜨는 중 또는 떠있는 상태라면 다시 요청하지 않음
+                            if (!isWifiActivityLaunching) {
+                                mTimer.sendEmptyMessageDelayed(WIFI_ACTIVITY_START, 10);
+                            } else {
+                                Log.d(TAG, "WIFI_ACTIVITY_START 무시");
+                            }
                         }
 
                         _mutex.unlock();
@@ -1466,18 +1683,38 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
 
     @Override
-    protected void onDestroy()
-    {
+    protected void onDestroy() {
+        boolean temp = isApplicationSentToBackground(this);
         super.onDestroy();
 
-        if(bThreadYN == true) EFOSWIFIStop();
+        try {
+            if (bThreadYN) EFOSWIFIStop();
+            socket_close();
 
-        socket_close();
+            if (receiverRegistered) {
+                unregisterReceiver(mEFosWIFI);
+                receiverRegistered = false;
+            }
 
-        unregisterReceiver(mEFosWIFI);
-        unregisterReceiver(mbr); //시간출력 브로드캐스트 등록한거 해제
+            if (!isNavigatingToAnotherHanilReadActivity) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && mConnectivityManager != null && mNetworkCallback != null) {
+                    try { mConnectivityManager.unregisterNetworkCallback(mNetworkCallback); } catch (Exception ignored) {}
+                    mNetworkCallback = null;
+                }
+                currentNetwork = null;
+                sharedConnectivityManager = null;
+                Log.d("HanilReadActivity", "onDestroy - 네트워크 콜백 해제 완료");
+
+            } else {
+                Log.d("HanilReadActivity", "onDestroy - 다른 HanilReadActivity로 이동 중, 네트워크 유지");
+            }
+
+            Log.d("HanilWiFi", "✅ Receiver unregistered - 네트워크 세션 유지");
+
+        } catch (Exception e) {
+            Log.e("HanilWiFi", "⚠️ onDestroy 중 예외 발생", e);
+        }
     }
-
 //----------------------------------------------------------------------//
 
     public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -1591,6 +1828,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
 
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     @Override
     public void onClick(View v) {
         Intent intent;
@@ -1825,8 +2063,10 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
                     AlertDialog.Builder builder = new AlertDialog.Builder(activity);
                     builder.setTitle("지침삭제").setMessage("현재저장된 지침을 삭제 하시겠습니까?").setCancelable(true)
                             .setPositiveButton("확인", new DialogInterface.OnClickListener() {
+                                @RequiresApi(api = Build.VERSION_CODES.N)
                                 @Override
                                 public void onClick(DialogInterface dialog, int which) {
+
                                     long resut = DbSuinfo.getInstance(activity).Suinfodelete(suinfo.getSUY_NO());
                                     if (resut == 1) {
                                         readMeterValue.setText(null);
@@ -1838,6 +2078,9 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
                                                 "", "", "", "", "")); //20161211
 
                                         logAdapter.notifyDataSetChanged();
+
+                                        // ✅ 삭제 후 자동백업 실행 (추가됨)
+                                        AutoBackup.handleSave(activity);
 
                                     }
 
@@ -2239,7 +2482,8 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
         }
     }
 
-    private void save(int meter,int amount,String readCode)
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    private void save(int meter, int amount, String readCode)
     {
         int preAmount= 0, preJichim=0 ;
         String JeongGamYN = "N";
@@ -2295,6 +2539,9 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
         if(saveResult==1)
         {
             DBBackup();  //20170119 지침저장시 마다 SDCard에 DB백업
+
+            // ✅ 자동백업 호출
+            AutoBackup.handleSave(activity);
 
             Toast.makeText(this,"저장 성공",Toast.LENGTH_SHORT).show();
 
@@ -2580,7 +2827,6 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data)
     {
-
         if(resultCode == RESULT_OK)
         {
             switch(requestCode)
@@ -2588,6 +2834,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
                 ////////////////////////////////////////Wifi 추가 /////////////////////////////////////////////////
                 case WIFI_ACTIVITY_START:
+                    isWifiActivityLaunching = false;
 
                     String WiFiSuNum = data.getExtras().getString(WiFiActivity.PLAYER_SU_NUM);
 
@@ -2633,6 +2880,8 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
             {
 
                 case WIFI_ACTIVITY_START:
+
+                    isWifiActivityLaunching = false;
 
                     int WIFIERROR = data.getExtras().getInt(WiFiActivity.WIFI_ERROR_CODE);
 

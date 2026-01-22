@@ -46,11 +46,18 @@ public class MenuActivity extends Activity implements OnClickListener {
 		findViewById(R.id.btnSearch).setOnClickListener(this);
 		findViewById(R.id.btnStatus).setOnClickListener(this);
 		findViewById(R.id.btnUpdate).setOnClickListener(this);
+		findViewById(R.id.btnfaq).setOnClickListener(this);			//✅FAQ버튼 추가
 	}
 
 	@Override
 	public void onClick(View v) {
 		switch (v.getId()) {
+			//✅FAQ버튼 추가
+			case R.id.btnfaq: {
+				startActivity(new Intent(getApplicationContext(), FaqActivity.class));
+				JHelper.Toast(activity, "자주들어오는 질문 리스트입니다.");
+				break;
+			}
 			case R.id.btnList: {
 				startActivity(new Intent(activity, HanilListActivity.class));
 				break;
@@ -104,7 +111,7 @@ public class MenuActivity extends Activity implements OnClickListener {
 //									c.delete();
 //								}
 								DbHelper.exportDB(activity);
-								JHelper.Toast(activity, backupDBPath + "로 복사 되었습니다.");
+								//JHelper.Toast(activity, backupDBPath + "로 복사 되었습니다.");
 
 //								JHelper.Toast(activity, "검침영상 압축중...");
 //								zip(_path, _savepath,"f");

@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="kr.wasap.efos">
-    <uses-feature
-        android:glEsVersion="0x00020000"
-        android:required="true" />
+    <uses-feature android:glEsVersion="0x00020000" android:required="true" />
 
-<!--    <uses-permission android:name="android.permission.SET_DEBUG_APP"/>-->
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
-    <uses-permission android:name="android.permission.DELETE_PACKAGES"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -20,6 +21,12 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-feature android:name="android.hardware.camera"/>
+    <uses-permission
+        android:name="android.permission.NEARBY_WIFI_DEVICES"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="33" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
 
     <application
         android:allowBackup="true"
@@ -29,14 +36,15 @@
         android:theme="@style/AppTheme"
         android:name="kr.wasap.efos.company.WASAPApplication">
 
-        <activity android:name="kr.wasap.efos.MainActivity">
-        </activity>
+        <activity android:name="kr.wasap.efos.MainActivity"></activity>
         <activity android:name="kr.wasap.efos.SortActivity"/>
         <activity android:name="kr.wasap.efos.MenuActivity"/>
-        <activity android:name="kr.wasap.efos.LoginActivity">
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
         <!--<activity android:name="kr.wasap.efos.hanil.HanilReadActivity" android:windowSoftInputMode="stateHidden"/>-->
@@ -47,7 +55,10 @@
         <activity android:name="kr.wasap.efos.hanil.HanilDetailFeeActivity"/>
         <activity android:name="kr.wasap.efos.hanil.HanilCameraActivity"/>
         <activity android:name="kr.wasap.efos.WiFiActivity"/>
+        <!--FAQ추가-->
+        <activity android:name="kr.wasap.efos.FaqActivity"/>
         <!--<activity android:name="kr.wasap.efos.hanil.HanilMemoListActivity" android:windowSoftInputMode="adjustResize|stateHidden"  />-->
+        <activity android:name="kr.wasap.efos.hanil.HanilMemoListActivity" android:windowSoftInputMode="adjustResize|stateHidden"  />
         <activity android:name="kr.wasap.efos.hanil.HanilMemoMemoActivity" android:windowSoftInputMode="adjustResize|stateHidden"  />
         <activity android:name="kr.wasap.efos.hanil.HanilMemoMeterLocActivity" android:windowSoftInputMode="adjustResize|stateHidden"  />
         <activity android:name="kr.wasap.efos.StatusActivity"/>

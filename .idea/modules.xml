@@ -2,8 +2,11 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/app/app.iml" filepath="$PROJECT_DIR$/app/app.iml" />
-      <module fileurl="file://$PROJECT_DIR$/gp.iml" filepath="$PROJECT_DIR$/gp.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/EFOS.iml" filepath="$PROJECT_DIR$/.idea/modules/EFOS.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/EFOS.app.iml" filepath="$PROJECT_DIR$/.idea/modules/app/EFOS.app.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/EFOS.app.androidTest.iml" filepath="$PROJECT_DIR$/.idea/modules/app/EFOS.app.androidTest.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/EFOS.app.main.iml" filepath="$PROJECT_DIR$/.idea/modules/app/EFOS.app.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/EFOS.app.unitTest.iml" filepath="$PROJECT_DIR$/.idea/modules/app/EFOS.app.unitTest.iml" />
     </modules>
   </component>
 </project>

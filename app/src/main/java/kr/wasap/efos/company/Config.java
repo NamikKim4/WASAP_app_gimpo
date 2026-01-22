@@ -5,6 +5,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.SoundPool;
+import android.os.Build;
 import android.os.Environment;
 
 import java.io.File;
@@ -47,45 +48,81 @@ public class Config {
     // public static final String path = "/sdcard/WASAP/input/";
 
     public static SearchDAO searchDAO;
+    private static File sBaseDir = null; // /sdcard/Android/data/<pkg>/files
 
+    /** 앱 전용 외부 디렉터리 루트 확보 (A10+) */
+    public static void ensureAppExternalBase(Context ctx) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            File base = ctx.getExternalFilesDir(null);
+            if (base != null && !base.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                base.mkdirs();
+            }
+            sBaseDir = base;
+        }
+    }
+
+    /** WASAP 최상위 폴더 객체 */
+    private static File getBaseDir() {
+        if (sBaseDir != null) {
+            return new File(sBaseDir, "WASAP");
+        }
+        // Q 미만 또는 ensureAppExternalBase 미호출 시 레거시 경로 사용
+        return new File(path);
+    }
+
+    /** 외부에서 경로 문자열이 필요할 때(호환 편의용) */
+    public static String getBasePath() {
+        return getBaseDir().getPath();
+    }
+
+    /** 하위 디렉터리 File 접근자(게터) */
+    public static File getInputDir()   { return new File(getBaseDir(), "input"); }
+    public static File getOutputDir()  { return new File(getBaseDir(), "output"); }
+    public static File getPictureDir() { return new File(getBaseDir(), "picture"); }
+    public static File getCameraDir()  { return new File(getBaseDir(), "camera"); }
+    public static File getSignDir()    { return new File(getBaseDir(), "sign"); }
+    public static File getBackupsDir() { return new File(getBaseDir(), "backups"); }
+    public static File getConsumedDir(){ return new File(getBaseDir(), "consumed"); }
+    public static File getAutoBackupDir() { return new File(getBaseDir(), "autobackup"); }
+
+    /** 로그인 진입 시 한 번 호출해서 7개 하위 폴더를 모두 생성 */
+    public static void ensureAllWASAPFolders(Context ctx) {
+        // A10+일 경우 앱 전용 루트 먼저 만들어 둠
+        ensureAppExternalBase(ctx);
+
+        // 최상위
+        File base = getBaseDir();
+        if (!base.exists()) base.mkdirs();
+
+        // 하위 7개
+        File[] children = new File[] {
+                getInputDir(), getOutputDir(), getPictureDir(), getCameraDir(),
+                getSignDir(), getBackupsDir(), getConsumedDir(), getAutoBackupDir()
+        };
+        for (File f : children) {
+            if (!f.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                f.mkdirs();
+            }
+        }
+    }
     @SuppressLint("SdCardPath")
-    public static String BACKUP_DB_INPUT_PATH(){
-        File rootFile =  new File(path,"/input");
-        if(!rootFile.exists()){
-            rootFile.mkdirs();
-        }
-        return new File(rootFile , DbHelper._DB_NAME).getPath();
+    public static String BACKUP_DB_INPUT_PATH() {
+        return new File(getInputDir(), DbHelper._DB_NAME).getPath();
     }
-    public static String BACKUP_DB_OUTPUT_PATH(){
-        File rootFile =  new File(path,"/output");
-        if(!rootFile.exists()){
-            rootFile.mkdirs();
-        }
-        return new File(rootFile , DbHelper._DB_NAME).getPath();
+    public static String BACKUP_DB_OUTPUT_PATH() {
+        return new File(getOutputDir(), DbHelper._DB_NAME).getPath();
+    }
+    public static String getPicturePath() { return getPictureDir().getPath(); }
+    public static String getCameraPath()  { return getCameraDir().getPath(); }
+    public static String getSignPath()    { return getSignDir().getPath(); }
 
-    }
 
-    //20161106
-    public static String getPicturePath()
-    {
-        File rootFile =  new File(path,"/picture");
-        if(!rootFile.exists())
-        {
-            rootFile.mkdirs();
-        }
-        return rootFile.getPath();
-    }
-    public static String getCameraPath(){
-        File rootFile =  new File(path,"/camera");
-        if(!rootFile.exists()){
-            rootFile.mkdirs();
-        }
-        return rootFile.getPath();
-    }
-    //20170124 sign 폴더 추가
-    public static String getSignPath(){
-        File rootFile =  new File(path,"/sign");
-        if(!rootFile.exists()){
+    //✅20251105 autoBackup 폴더 추가
+    public static String getAutoBackupPath() {
+        File rootFile = new File(path, "/autobackup");
+        if (!rootFile.exists()) {
             rootFile.mkdirs();
         }
         return rootFile.getPath();

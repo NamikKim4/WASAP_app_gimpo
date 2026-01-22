@@ -76,42 +76,10 @@ public class HanilCameraActivity extends Activity implements OnItemClickListener
     protected void onActivityResult(int requestCode, int resultCode, Intent data)
     {
 
-        if(resultCode == RESULT_OK)
-        {
-            switch(requestCode)
-            {
+        if(resultCode == RESULT_OK) {
+            switch(requestCode) {
                 case PICK_FROM_CAMERA :
-                    if(data != null)
-                    {
-                        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-                        final EditText editText = new EditText(activity);
-                        editText.setMaxEms(50);
-//                        builder.setTitle("메모").setCancelable(true)
-//                                .setView(editText)
-//                                .setNegativeButton("취소", new DialogInterface.OnClickListener() {
-//                                    @Override
-//                                    public void onClick(DialogInterface dialog, int which) {
-//                                        refresh();
-//                                    }
-//                                })
-//                                .setPositiveButton("확인", new DialogInterface.OnClickListener() {
-//                                    @Override
-//                                    public void onClick(DialogInterface dialog, int which) {
-//
-//                                        File saveFile;
-//                                        int count = 0;
-//                                        while(true){
-//                                            saveFile =  new File(url.getPath().replace(".jpg","")+(count++) +"_" +editText.getText().toString()+".jpg") ;
-//                                            if(!saveFile.exists()){
-//                                                break;
-//                                            }
-//                                        }
-//                                        JHelper.renameFile(url.getPath(),saveFile.getPath());
-//                                        JHelper.downKeyboard(activity,editText);
-//                                        refresh();
-//                                    }
-//                                });
-
+                    if(data != null) {
                         File saveFile;
                         int count = 0;
                         while(true){
@@ -123,9 +91,6 @@ public class HanilCameraActivity extends Activity implements OnItemClickListener
                         JHelper.renameFile(url.getPath(),saveFile.getPath());
                         //JHelper.downKeyboard(activity,editText);
                         refresh();
-
-                        AlertDialog dialog = builder.create();
-                        dialog.show();
                     }else{
                         refresh();
                     }

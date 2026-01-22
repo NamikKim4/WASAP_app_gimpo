@@ -8,9 +8,14 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
+import android.net.wifi.WifiNetworkSpecifier;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -20,6 +25,11 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.os.Looper;
+import java.net.InetSocketAddress;
+import kr.wasap.efos.hanil.HanilReadActivity;
+
+import androidx.core.content.ContextCompat;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -269,6 +279,7 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
     byte[] Version4 = "Fv1.1".getBytes();
     byte[] thisVersion= new byte[5];
     //endregion
+    private volatile Network currentNetwork;
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -328,25 +339,49 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
          */
 
         mWifiManager = (WifiManager) getSystemService(Context.WIFI_SERVICE);
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        if (mEFosWIFI != null) {
+            try { unregisterReceiver(mEFosWIFI); } catch (Exception ignored) {}
+        }
         mEFosWIFI = new EFosWiFiService(this);
         mEFosWIFI.setOnChangeNetworkStatusListener(WiFiChangedListener);
         registerReceiver(mEFosWIFI, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
 
-        if(mWifiManager.getWifiState() == WifiManager.WIFI_STATE_DISABLED) {
+        if (mWifiManager.getWifiState() == WifiManager.WIFI_STATE_DISABLED) {
             mWifiManager.setWifiEnabled(true);
+        }
+        // ✅ 기존(Android 9 이하) 로직 유지
+        wifiInfo = mWifiManager.getConnectionInfo();
+        inSSID = wifiInfo.getSSID();
+        if (!(inSSID.equals("\"".concat(WIFISSID).concat("\"")))) {
             WifiAutoConnect();
         }
-        else if((mWifiManager.getWifiState() == WifiManager.WIFI_STATE_ENABLED) || (mWifiManager.getWifiState() == WifiManager.WIFI_STATE_ENABLING))
-        {
-            wifiInfo = mWifiManager.getConnectionInfo();
 
-            inSSID = wifiInfo.getSSID();
 
-            if(!(inSSID.equals("\"".concat(WIFISSID).concat("\""))))
-            {
-                WifiAutoConnect();
+     } else {
+            // Android 10+: HanilReadActivity에서 이미 연결된 네트워크를 재사용
+            // WifiAutoConnect()를 호출하지 않음 - 새로 requestNetwork()를 호출하면 WiFiActivity 종료 시 WiFi가 끊어짐
+            currentNetwork = HanilReadActivity.currentNetwork;
+            mConnectivityManager = HanilReadActivity.sharedConnectivityManager;
+
+            if (currentNetwork != null) {
+                Log.d("WiFiActivity", "✅ HanilReadActivity에서 기존 네트워크 재사용");
+                WFImage.setImageDrawable(ContextCompat.getDrawable(WiFiActivity.this, R.drawable.wifion));
+                EFOSWIFIStart();
+                try_Connect();
+            } else {
+                Log.e("WiFiActivity", "❌ HanilReadActivity의 네트워크가 없음. 연결 재시도 필요.");
+                setWIFIStatus("WiFi 연결이 필요합니다.");
+                // 네트워크가 없으면 에러 처리
+                intent.putExtra(WIFI_ERROR_CODE, WIFI_ERROR);
+                setResult(Activity.RESULT_CANCELED, intent);
+                finish();
+                return;
             }
         }
+
+
 
         //region 수번변경
         bChangeSuNo = false;
@@ -523,14 +558,28 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
 
                 case WIFI_ACTIVITY_CLOSE:
 
-                    if(bThreadYN == true) EFOSWIFIStop();
-                    socket_close();
+                    Log.i("WiFiActivity", "WIFI_ACTIVITY_CLOSE : 모달 종료 루틴 진입");
 
-                    intent.putExtra(PLAYER_SU_NUM, SuNum);
-                    setResult(Activity.RESULT_OK, intent);
+                    // 네트워크 종료는 백그라운드에서
+                    new Thread (() -> {
+                        try {
+                            if(bThreadYN == true) EFOSWIFIStop();
+                            socket_close();
+                        } catch (Exception e) {
+                            Log.e("WiFiActivity", "모달 종료 중 예외", e);
+                        } finally {
+                            // 메인 UI 스레드에서 Activity 종료
+                            runOnUiThread(() -> {
+                                intent.putExtra(PLAYER_SU_NUM, SuNum);
+                                setResult(Activity.RESULT_OK, intent);
+                                Log.i("WiFiActivity", "와이파이 Activity 종료 및 결과 전달 완료");
 
-                    finish();
-
+                                Handler handler = mTimer;
+                                if (handler != null) handler.removeCallbacksAndMessages(null);
+                                finish();
+                            });
+                        }
+                    }).start();
                     break;
 
                 case WIFI_ACTIVITY_ERROR:
@@ -663,7 +712,17 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
             serverAddr = InetAddress.getByName(ipaddr);
 
             socket_close();
-            socket = new DatagramSocket(PORT);
+
+            // ✅ 권장: 명시 바인딩(기존 PORT 고정 유지)
+            socket = new DatagramSocket(null);
+            socket.setReuseAddress(true);
+            socket.bind(new InetSocketAddress(PORT));
+
+            // ✅ 핵심: OS가 잡아준 Wi-Fi(Network)로 소켓을 묶기
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && currentNetwork != null) {
+                currentNetwork.bindSocket(socket);
+            }
+
             bConnected = true;
             _mutex.lock();
             Wifi_Main = WIFI_DEVICE_CHECK_PROCESS;
@@ -672,21 +731,26 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
             _mutex.unlock();
 
         } catch (IOException e) {
-            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    private void socket_close()
-    {
-        if(socket != null)
-        {
-            if(!socket.isClosed())
+    private void socket_close() {
+        try {
+            if (socket != null && !socket.isClosed()) {
                 socket.close();
-        }
-        socket = null;
-        bConnected = false;
+                Log.d("WiFiActivity", "🧹 DatagramSocket 정상 close()");
+            }
+            socket = null;
+            bConnected = false;
 
+            try { Thread.sleep(400); } catch (InterruptedException ignored) {}
+
+        } catch (Exception e) {
+            Log.e("WiFiActivity", "⚠️ socket_close() 중 오류", e);
+        }
     }
 
     private void socket_process()
@@ -706,6 +770,7 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
 
         @Override
         public void OnChanged(int status) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return;
             switch (status)
             {
                 case EFosWiFiService.NTW_CONNECTED:
@@ -760,41 +825,110 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
         thread_step = 1;
     }
 
-    private void WifiAutoConnect()
-    {
-        WifiConfiguration wfc = new WifiConfiguration();
+    private ConnectivityManager mConnectivityManager;
+    private ConnectivityManager.NetworkCallback mNetworkCallback;
+    private void WifiAutoConnect() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 
-        wfc.SSID = "\"".concat(WIFISSID).concat("\"");
-        wfc.status = WifiConfiguration.Status.DISABLED;
-        wfc.priority = 40;
-        /**
-         * 개방형 접속 비번 없는경우
-         */
-//        wfc.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE);
-//        wfc.allowedProtocols.set(WifiConfiguration.Protocol.RSN);
-//        wfc.allowedProtocols.set(WifiConfiguration.Protocol.WPA);
-//        wfc.allowedAuthAlgorithms.clear();
-//        wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.CCMP);
+            // (1) 기존 콜백 정리
+            if (mConnectivityManager == null) {
+                mConnectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            }
+            if (mNetworkCallback != null) {
+                try { mConnectivityManager.unregisterNetworkCallback(mNetworkCallback); } catch (Exception ignored) {}
+                mNetworkCallback = null;
+            }
+            currentNetwork = null;
 
-        /**
-         * 보안접속 wpa
-         */
+            WifiNetworkSpecifier specifier = new WifiNetworkSpecifier.Builder()
+                    .setSsid(WIFISSID)
+                    .setWpa2Passphrase(WIFIPASS)
+                    .build();
 
-        wfc.allowedAuthAlgorithms.set(WifiConfiguration.AuthAlgorithm.OPEN);
-        wfc.allowedProtocols.set(WifiConfiguration.Protocol.RSN);
-        wfc.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_PSK);
-        wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.CCMP);
-        wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.TKIP);
-        wfc.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.CCMP);
-        wfc.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.TKIP);
-        wfc.preSharedKey = "\"".concat(WIFIPASS).concat("\"");
+            NetworkRequest request = new NetworkRequest.Builder()
+                    .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                    .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    .setNetworkSpecifier(specifier)
+                    .build();
 
-        mWifiManager.disconnect();
+            mConnectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
 
-        int networkId = mWifiManager.addNetwork(wfc);
+            mNetworkCallback = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    Log.d("WiFiActivity", "✅ onAvailable 호출됨");
+                    currentNetwork = network; // ✅ (3) 소켓 바인딩에 사용
 
-        if(networkId != -1) {
-            mWifiManager.enableNetwork(networkId, true);
+                    runOnUiThread(() -> {
+                        WFImage.setImageDrawable(ContextCompat.getDrawable(WiFiActivity.this, R.drawable.wifion));
+                        EFOSWIFIStart();
+                        try_Connect();
+                    });
+                }
+
+                @Override
+                public void onUnavailable() {
+                    Log.e("WiFiActivity", "❌ onUnavailable: request failed");
+                    runOnUiThread(() -> {
+                        WFImage.setImageDrawable(ContextCompat.getDrawable(WiFiActivity.this, R.drawable.wifioff));
+                        setWIFIStatus("와이파이 연결 실패");
+                        // 필요하면 finish(); 처리
+                    });
+                }
+
+                @Override
+                public void onLost(Network network) {
+                    Log.w("WiFiActivity", "❌ onLost: disconnected");
+
+                    runOnUiThread(() -> {
+                        WFImage.setImageDrawable(ContextCompat.getDrawable(WiFiActivity.this, R.drawable.wifioff));
+                        if (bThreadYN) EFOSWIFIStop();
+                        socket_close();
+
+                        // ✅ 프로세스 바인딩을 쓴 경우에만 해제(아래 4) 참고)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && mConnectivityManager != null) {
+                            try { mConnectivityManager.bindProcessToNetwork(null); } catch (Exception ignored) {}
+                        }
+
+                        if (mNetworkCallback != null && mConnectivityManager != null) {
+                            try { mConnectivityManager.unregisterNetworkCallback(mNetworkCallback); } catch (Exception ignored) {}
+                            mNetworkCallback = null;
+                        }
+                        currentNetwork = null;
+
+                        finish();
+                    });
+                }
+            };
+
+            // ✅ 연결 "요청"은 requestNetwork가 정석
+            mConnectivityManager.requestNetwork(request, mNetworkCallback, 15_000);
+            Log.d("WiFiActivity", "📡 requestNetwork 호출 완료");
+
+            return;
+        } else {
+
+            WifiConfiguration wfc = new WifiConfiguration();
+            wfc.SSID = "\"".concat(WIFISSID).concat("\"");
+            wfc.status = WifiConfiguration.Status.DISABLED;
+            wfc.priority = 40;
+            wfc.allowedAuthAlgorithms.set(WifiConfiguration.AuthAlgorithm.OPEN);
+            wfc.allowedProtocols.set(WifiConfiguration.Protocol.RSN);
+            wfc.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_PSK);
+            wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.CCMP);
+            wfc.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.TKIP);
+            wfc.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.CCMP);
+            wfc.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.TKIP);
+            wfc.preSharedKey = "\"".concat(WIFIPASS).concat("\"");
+
+            mWifiManager.disconnect();
+
+            int networkId = mWifiManager.addNetwork(wfc);
+
+            if (networkId != -1) {
+                mWifiManager.enableNetwork(networkId, true);
+                mWifiManager.reconnect();
+            }
         }
     }
 
@@ -1050,17 +1184,34 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
             }
         });
     }
+
     @Override
-    protected void onDestroy()
-    {
+    protected void onDestroy() {
         super.onDestroy();
 
-        if(bThreadYN == true) EFOSWIFIStop();
+        try {
+            if(bThreadYN) EFOSWIFIStop();
+            socket_close();
 
-        socket_close();
+            // 이미 등록된 리시버만 해제
+            try {
+                unregisterReceiver(mEFosWIFI);
+                Log.d("WiFiActivity", "onDestroy - Receiver 해제");
+            } catch (IllegalArgumentException e) {
+                Log.w("WiFiActivity", "Receiver 이미 해제됨");
+            }
 
-        unregisterReceiver(mEFosWIFI);
+            // 네트워크 콜백 해제
+            if(mEFosWIFI != null) {
+                mEFosWIFI.setOnChangeNetworkStatusListener(null);
+                mEFosWIFI = null;
+            }
+        } catch (Exception e) {
+            Log.e("WiFiActivity", "⚠️ onDestroy 중 예외 발생", e);
+        }
     }
+
+
 
     @Override
     public void onBackPressed()
@@ -1802,7 +1953,7 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
                                                 GumImage.setImageBitmap(image);
 
                                                 ImageCount++;
-                                                if(ImageCount == 6)
+                                                if(ImageCount == 2)
                                                 {
 
                                                     OutputStream out = null;
@@ -1867,8 +2018,9 @@ public class WiFiActivity extends Activity implements View.OnClickListener {
                         }
                         else
                         {
-                            if(ImageCount >= 6 && isImagePlay == false)
+                            if(ImageCount >= 2 && !isImagePlay)
                             {
+                                Log.i("WiFiActivity", "ImageCount 2개 이상 되었을 때 WIFI_ACTIVITY 정상종료");
                                 WiFi_Process = WIFI_ACTIVITY_CLOSE;
                             }
                             else {

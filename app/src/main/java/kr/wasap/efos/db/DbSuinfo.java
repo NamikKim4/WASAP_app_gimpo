@@ -386,7 +386,7 @@ public class DbSuinfo extends  DbHelper{
             return 0;
         }
     }
-    public long CameraN(String SUY_NO)
+    public long CameraN(String SUY_NO) // 24.07.15 추가
     {
         try{
 
