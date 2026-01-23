@@ -78,6 +78,8 @@ public class HanilDetailActivity extends TabActivity implements OnClickListener
 //		Intent i4 = new Intent(this, HanilMemoListActivity.class); //20170105
 		Intent i5 = new Intent(this, HanilCameraActivity.class); //20161207
 		Intent i6 = new Intent(this, HanilMemoMeterLocActivity.class); //계량기위치 추가
+		Intent i7 = new Intent(this, HanilJichimPhotoActivity.class); // 20260122 지침사진 추가
+
 
 		i1.putExtra("meterKey", meterKey);
 		i1.putExtra("longclick", longclickYN);
@@ -91,6 +93,8 @@ public class HanilDetailActivity extends TabActivity implements OnClickListener
 		i5.putExtra("longclick", longclickYN);
 		i6.putExtra("meterKey", meterKey);		//계량기위치 추가
 		i6.putExtra("longclick", longclickYN);
+		i7.putExtra("meterKey", meterKey);	//20260122 지침사진 추가
+		i7.putExtra("longclick", longclickYN);
 
 		tabHost.addTab(tabHost.newTabSpec("1").setIndicator("누적").setContent(i1));
 		tabHost.addTab(tabHost.newTabSpec("2").setIndicator("요금").setContent(i2));
@@ -98,6 +102,7 @@ public class HanilDetailActivity extends TabActivity implements OnClickListener
 		tabHost.addTab(tabHost.newTabSpec("4").setIndicator("메모").setContent(i4));
 		tabHost.addTab(tabHost.newTabSpec("5").setIndicator("카메라").setContent(i5)); //20161207
 		tabHost.addTab(tabHost.newTabSpec("6").setIndicator("계기위치").setContent(i6));	//계량기위치 추가
+		tabHost.addTab(tabHost.newTabSpec("7").setIndicator("지침사진").setContent(i7)); // 20260122 지침사진 추가
 
 		tabUtil = new TabUtil(this, tabHost);
 		tabUtil.init(intent.getIntExtra("tab", 0));

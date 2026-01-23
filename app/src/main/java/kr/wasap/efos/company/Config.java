@@ -128,14 +128,14 @@ public class Config {
         }
         return rootFile.getPath();
     }
-    // ✅ 20260122 지침사진 폴더 추가
-    public static String getMeterPhotoPath() {
-        File rootFile = new File(path, "/meterphoto"); // 폴더명은 원하는대로
-        if (!rootFile.exists()) {
-            rootFile.mkdirs();
-        }
-        return rootFile.getPath();
-    }
+//    // ✅ 20260122 지침사진 폴더 추가
+//    public static String getMeterPhotoPath() {
+//        File rootFile = new File(path, "/meterphoto"); // 폴더명은 원하는대로
+//        if (!rootFile.exists()) {
+//            rootFile.mkdirs();
+//        }
+//        return rootFile.getPath();
+//    }
     public static Bitmap urlToBitmap(String uri){
         FileInputStream  fis = null;
         try {

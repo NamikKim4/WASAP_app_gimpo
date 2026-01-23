@@ -897,6 +897,16 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:src="@drawable/btn_save" />
+
+                <Button
+                    android:id="@+id/btnMeterPhotoEdit"
+                    android:layout_width="70dp"
+                    android:layout_height="35dp"
+                    android:text="수정"
+                    android:textSize="16sp"
+                    android:background="@drawable/selector_button"
+                    android:enabled="false"
+                    android:visibility="visible"/>
             </LinearLayout>
 
 

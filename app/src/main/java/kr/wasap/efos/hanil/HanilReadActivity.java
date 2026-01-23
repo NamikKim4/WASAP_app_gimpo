@@ -16,6 +16,8 @@ import android.net.wifi.WifiNetworkSpecifier;
 import android.os.Build;
 import android.os.Looper;
 import android.widget.Toast;
+
+import kr.wasap.efos.CameraActivity;
 import kr.wasap.efos.company.EFosWiFiService;
 
 
@@ -136,14 +138,12 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
     public static HanilReadActivity activity = null;
 
-
     private ImageView btnCapture;
     private Uri uri;
     private Bitmap photo;
     private ImageView mPhotoImageView;
 
     //검침코드
-//    private Spinner readStatus;
     private TextView txtReadCode; //선택한 검침코드 표시
     private Button btnReadCode; //검침코드선택 버튼
     private List<String> readCodeValues = new ArrayList<String>();
@@ -151,12 +151,10 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
     //20161208
     //AS코드
-   // private Spinner ASStatus;
     private TextView txtASCode;
     private Button btnASCode;
     private String [] ASCodeValues;
     private String [] ASCodeNames;
-
 
     private ListView logListTable;
     private List<SuHistoryDAO> logList;
@@ -194,13 +192,8 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     LinearLayout linearLayout;
 
     private int position;
-
     private ScrollView scrollView;
-
     private  SuMemoDAO memo;
-
-
-
     //--------------------------------------------------------------------//
     GestureDetector mGestureDetector;
     private static final int SWIPE_MIN_DISTANCE = 120;
@@ -210,7 +203,15 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     private  SoundPool decreasePool;
     private int increasesound;
     private int decreasesound;
-
+    //--------------------------------------------------------------------//
+    //20260123 MeterPhoto 추가
+    private static final int REQ_CAMERA_SAVE = 9201;
+    private boolean passSaveAfterPhoto = false;
+    private int pendingMeter;
+    private int pendingAmount;
+    private String pendingReadCode;
+    private File pendingPhotoFile;
+    private Button btnMeterPhotoEdit;
 
     SuinfoDAO suinfo;
     boolean isActivityCreate = false, isGumCodeClick = false;;
@@ -312,10 +313,9 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
             findViewById(R.id.btnBack).setOnClickListener(this);
             findViewById(R.id.btnHome).setOnClickListener(this);
 
-
-            //20161109 경주 사용안함
-            //btnModify = (ImageView)findViewById(R.id.btnModify);
-            //btnModify.setOnClickListener(this);
+            btnMeterPhotoEdit = (Button) findViewById(R.id.btnMeterPhotoEdit);
+            btnMeterPhotoEdit.setOnClickListener(this);   // (나중에 수정기능 만들 때 클릭 처리용)
+            updateMeterPhotoEditButton();
 
 
             btnMenu = (ImageView)findViewById(R.id.menu); //20170123 메뉴
@@ -627,16 +627,35 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     }
     //////////////////////////////////////////// WiFi 추가 //////////////////////////////////////////////////////////////////
 
-    private void setupPermission()
-    {
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
-        {
-            if(ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)== PackageManager.PERMISSION_DENIED)
-            {
-                requestPermissions(new String[]{Manifest.permission.CAMERA},0);
+
+    private static final int REQ_PERM = 1001;
+
+    private void setupPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+
+            List<String> need = new ArrayList<>();
+
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                    != PackageManager.PERMISSION_GRANTED) {
+                need.add(Manifest.permission.CAMERA);
+            }
+
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                need.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+            }
+
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                need.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+            }
+
+            if (!need.isEmpty()) {
+                requestPermissions(need.toArray(new String[0]), REQ_PERM);
             }
         }
     }
+
 
     private void SuyonggaInfoBring(){
         //region 수번변경
@@ -784,6 +803,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
 
         setAuto();  //지침 입력시 사용량 자동계산
+        updateMeterPhotoEditButton(); // ✅ 맨 끝에 추가
     }
     /**
      *  상세 페이지로 이동.
@@ -974,29 +994,6 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
         EFosWifiThread.interrupt();
     }
 
-//    private void WIFIACTIVITYSTART()
-//    {
-//
-//        new Thread (() -> {
-//            try {
-//                socket_close();
-//                if(bThreadYN == true) EFOSWIFIStop();
-//            } catch (Exception e) {
-//                Log.e(TAG_CLASS, "WIFIACTIVITYSTART 종료 정리 중 오류", e);
-//            }
-//        }).start();
-//
-//        Intent intent = new Intent(getApplicationContext(),WiFiActivity.class);
-//        //region 수번변경
-//        if(bChageSuNo == true)
-//        {
-//            intent.putExtra("bChangeSuNo", true);
-//            intent.putExtra("SuNo", suinfo.getSUY_NO());
-//        }
-//        else intent.putExtra("bChangeSuNo",false);
-//        //endregion
-//        startActivityForResult(intent, WIFI_ACTIVITY_START );
-//    }
 
     private void WIFIACTIVITYSTART()
     {
@@ -1643,6 +1640,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     {
         super.onResume();
 
+        updateMeterPhotoEditButton(); // ✅ 추가
 
 
         //브로드캐스트 등록 //시간출력
@@ -2286,6 +2284,10 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
                 save(meter, amount, readCode);
                 break;
 
+            case R.id.btnMeterPhotoEdit:
+                requestSave(true);    // 수정: meterphoto 있을 때만, 카메라 스킵하고 바로 저장
+                break;
+
             case R.id.btnPrev:
                 showPrev();
                 break;
@@ -2407,6 +2409,67 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
         }
     }
 
+
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    private void requestSave(boolean isEdit) {
+
+        // 수정 버튼이면 meterphoto 존재 최종 확인(안전장치)
+        if (isEdit) {
+            Config.ensureAllWASAPFolders(this); // ✅ (안전) 폴더/베이스 세팅 보장
+            File f = new File(Config.getMeterPhotoDir(), suinfo.getSUY_NO().trim() + ".jpg");            if (!f.exists() || f.length() <= 0) {
+                Toast.makeText(this, "지침사진이 있는 건만 수정할 수 있습니다.", Toast.LENGTH_SHORT).show();
+                updateMeterPhotoEditButton();
+                return;
+            }
+        }
+
+        // 기존 저장 버튼과 동일한 입력 검증
+        if (readMeterAmount.getText().toString().isEmpty() || readMeterValue.getText().toString().isEmpty()) {
+            JHelper.dialog(activity, "입력 오류", "지침, 사용량을 입력해 주세요.");
+            return;
+        }
+
+        int meter = 0;
+        int amount = 0;
+
+        // 검침코드 매핑 (기존과 동일)
+        String readCode = "";
+        for (int i = 0; i < readCodeNames.size(); i++) {
+            if (txtReadCode.getText().toString().equals(readCodeNames.get(i))) {
+                readCode = readCodeValues.get(i);
+                break;
+            }
+        }
+
+        if (readCode.equals("02") && suinfo.getInjSayu().equals("")) {
+            JHelper.dialog(activity, "인정사유입력", "인정사유를 입력해 주세요.");
+            return;
+        }
+
+        try {
+            meter = Integer.parseInt(readMeterValue.getText().toString());
+            amount = Integer.parseInt(readMeterAmount.getText().toString());
+        } catch (Exception e) {}
+
+        if (amount < 0) {
+            JHelper.dialog(activity, "사용량 오류", "사용량이 음수임으로 입력할 수 없습니다.");
+            return;
+        }
+
+        if (readCode == null || ((readCode.equals("00") || readCode.equals("  ")) && (meter < lastMeter))) {
+            Toast.makeText(this, "지침값이 잘못되었습니다.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // ✅ 여기서만 분기
+        // 저장(isEdit=false): 사진 필수 → passSaveAfterPhoto를 false로 유지(기존 동작)
+        // 수정(isEdit=true): 사진 이미 있음 → 카메라 스킵 위해 true로 만들어서 save() 바로 태움
+        if (isEdit) passSaveAfterPhoto = true;
+
+        save(meter, amount, readCode);
+    }
+
+
     private void JichimUsedSetting(String GumCodeName){
         int isPreMonth = -1;
         int sum = 0;
@@ -2485,6 +2548,49 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     @RequiresApi(api = Build.VERSION_CODES.N)
     private void save(int meter, int amount, String readCode)
     {
+        // ✅ 저장 버튼 누르면 무조건 카메라 먼저 (계량기 증빙사진)
+        if (!passSaveAfterPhoto) {
+
+            // 저장 파라미터 임시 저장
+            pendingMeter = meter;
+            pendingAmount = amount;
+            pendingReadCode = readCode;
+
+            // 카메라 실행 (결과를 받아야 "사진 찍었을 때만 저장" 가능)
+            Intent intent = new Intent(getApplicationContext(), CameraActivity.class);
+            intent.putExtra("meterKey", suinfo.getSUY_NO());
+
+            Config.ensureAllWASAPFolders(this); // ✅ (안전) 폴더/베이스 세팅 보장
+
+            pendingPhotoFile = new File(
+                    Config.getMeterPhotoDir(),
+                    suinfo.getSUY_NO().trim() + ".jpg"
+            );
+
+            // 일부 카메라 앱은 기존 파일이 있으면 저장이 꼬일 수 있어 삭제 후 재생성
+            try {
+                File parent = pendingPhotoFile.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+
+                if (!pendingPhotoFile.exists()) {
+                    pendingPhotoFile.createNewFile();
+                }
+            } catch (Exception e) {
+                Toast.makeText(this, "사진 파일 생성 실패", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            intent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, Uri.fromFile(pendingPhotoFile));
+            startActivityForResult(intent, REQ_CAMERA_SAVE);
+
+            // 사진 찍기 전에는 저장 로직 실행 금지
+            return;
+        }
+
+        // ✅ 2) 사진 찍고 돌아온 경우에만 여기부터 실제 저장 진행
+        passSaveAfterPhoto = false;
+
+
         int preAmount= 0, preJichim=0 ;
         String JeongGamYN = "N";
 
@@ -2579,6 +2685,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
         JHelper.downKeyboard(activity, readMeterAmount);
     }
 
+
     //20170119
     private  void DBBackup()
     {
@@ -2639,6 +2746,8 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
             setButton(DialogInterface.BUTTON_NEGATIVE, "아니오", listener);
         }
     }
+
+
     @Override
     public void onClick(DialogInterface dialog, int which)
     {
@@ -2653,6 +2762,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
             }
         }
     }
+
 
     /**
      *
@@ -2679,6 +2789,7 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
                     1f);
         }
     }
+
 
     private void initOCR()
     {
@@ -2733,6 +2844,8 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     }
 
 
+
+
     private void showPrev()
     {
         int xOffset=0;
@@ -2755,24 +2868,6 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
 
 
             SuyonggaInfoBring();
-
-//            Intent intent = new Intent(getApplicationContext(), HanilReadActivity.class);
-//            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-//            intent.putExtra("meterKey",  HanilListActivity.alSuList.get(position).getSUY_NO());
-//            intent.putExtra("position", position);
-
-            ////if(Config.pool != null) Config.pool.release();
-
-            //socket_close();
-            //if(bThreadYN == true) EFOSWIFIStop();
-///*            View view = this.getCurrentFocus();
-//            if(view != null)
-//            {
-//                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-//                imm.hideSoftInputFromWindow(view.getWindowToken(),0);
-//            }*/
-//            //Keybodown();
-            //startActivity(intent);
 
             overridePendingTransition(R.anim.start_enter_prev, R.anim.start_exit);
         }
@@ -2823,10 +2918,30 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
     private String meterKey;
     private TextView readONum;
 
-
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data)
     {
+        // ✅ [추가] 지침사진 촬영 결과 먼저 처리 (다 처리했으면 return)
+        if (requestCode == REQ_CAMERA_SAVE) {
+
+            if (resultCode == RESULT_OK
+                    && pendingPhotoFile != null
+                    && pendingPhotoFile.exists()
+                    && pendingPhotoFile.length() > 0) {
+
+                // 사진 저장됨 → 이제 원래 save 실행 허용
+                passSaveAfterPhoto = true;
+                save(pendingMeter, pendingAmount, pendingReadCode);
+                updateMeterPhotoEditButton(); // ✅ 여기 추가
+
+            } else {
+                // 사진 안찍음/취소/저장 실패 → 저장 막기
+                Toast.makeText(this, "지침사진을 찍어야 저장됩니다.", Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+
+
         if(resultCode == RESULT_OK)
         {
             switch(requestCode)
@@ -3049,5 +3164,32 @@ public class HanilReadActivity extends FragmentActivity implements OnClickListen
         SimpleDateFormat t = new SimpleDateFormat("yyyy-MM-dd HH:mm");
         txtClock.setText(t.format(now).substring(0,10));
     }
+
+
+    private void updateMeterPhotoEditButton() {
+        if (btnMeterPhotoEdit == null) return;
+
+        // meterKey가 더 안전함 (suinfo가 아직 null일 수 있어서)
+        String suNo = (suinfo != null ? suinfo.getSUY_NO() : meterKey);
+        if (suNo == null) {
+            btnMeterPhotoEdit.setEnabled(false);
+            btnMeterPhotoEdit.setAlpha(0.4f);
+            return;
+        }
+
+        suNo = suNo.trim();
+
+        Config.ensureAllWASAPFolders(this); // ✅ (안전) 폴더/베이스 세팅 보장
+
+        File f = new File(Config.getMeterPhotoDir(), suNo + ".jpg");
+        boolean hasPhoto = f.exists() && f.length() > 0;
+
+        btnMeterPhotoEdit.setEnabled(hasPhoto);
+        btnMeterPhotoEdit.setAlpha(hasPhoto ? 1.0f : 0.4f);
+
+        // 디버그 로그 (경로가 맞는지 바로 확인 가능)
+        Log.e("METERPHOTO", "check=" + f.getAbsolutePath() + " exist=" + f.exists() + " len=" + f.length());
+    }
+
 
 }

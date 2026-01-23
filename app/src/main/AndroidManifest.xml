@@ -57,6 +57,8 @@
         <activity android:name="kr.wasap.efos.WiFiActivity"/>
         <!--FAQ추가-->
         <activity android:name="kr.wasap.efos.FaqActivity"/>
+        <!--MeterPhoto추가-->
+        <activity android:name=".hanil.HanilJichimPhotoActivity" />
         <!--<activity android:name="kr.wasap.efos.hanil.HanilMemoListActivity" android:windowSoftInputMode="adjustResize|stateHidden"  />-->
         <activity android:name="kr.wasap.efos.hanil.HanilMemoListActivity" android:windowSoftInputMode="adjustResize|stateHidden"  />
         <activity android:name="kr.wasap.efos.hanil.HanilMemoMemoActivity" android:windowSoftInputMode="adjustResize|stateHidden"  />

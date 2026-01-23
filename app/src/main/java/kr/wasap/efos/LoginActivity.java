@@ -365,7 +365,7 @@ public class LoginActivity extends Activity
 
 
 
-    private void createDir()
+    private void createDir() //✅PM84는 Config.java에서 폴더생성함
     {
         File rootFile =  new File(Config.path);
         if(!rootFile.exists()){
