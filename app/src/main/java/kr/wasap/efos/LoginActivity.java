@@ -52,13 +52,13 @@ public class LoginActivity extends Activity
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
+
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_login); // ★ 이거 없으면 findViewById 다 null
 
         Config.ensureAppExternalBase(this);
         Config.ensureAllWASAPFolders(this);
 
-
-        setContentView(R.layout.activity_login);
         context = this;
 
 // ✅ 앱 실행 시 autobackup 폴더 미리 생성

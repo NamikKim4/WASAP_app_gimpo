@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory;
 import android.media.SoundPool;
 import android.os.Build;
 import android.os.Environment;
+import android.util.Log;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -63,7 +64,7 @@ public class Config {
     }
 
     /** WASAP 최상위 폴더 객체 */
-    private static File getBaseDir() {
+    public static File getBaseDir() {
         if (sBaseDir != null) {
             return new File(sBaseDir, "WASAP");
         }
@@ -88,26 +89,68 @@ public class Config {
     public static File getMeterPhotoDir() { return new File(getBaseDir(), "meterphoto"); }     // ✅ 20260122 지침사진 폴더 추가
 
     /** 로그인 진입 시 한 번 호출해서 7개 하위 폴더를 모두 생성 */
+//    public static void ensureAllWASAPFolders(Context ctx) {
+//        // A10+일 경우 앱 전용 루트 먼저 만들어 둠
+//        ensureAppExternalBase(ctx);
+//
+//        // 최상위
+//        File base = getBaseDir();
+//        if (!base.exists()) base.mkdirs();
+//
+//        // 하위 7개
+//        File[] children = new File[] {
+//                getInputDir(), getOutputDir(), getPictureDir(), getCameraDir(),
+//                getSignDir(), getBackupsDir(), getConsumedDir(), getAutoBackupDir(), getMeterPhotoDir()
+//        };
+//        for (File f : children) {
+//            if (!f.exists()) {
+//                //noinspection ResultOfMethodCallIgnored
+//                f.mkdirs();
+//            }
+//        }
+//    }
+
+
+// ✅ 폴더 생성 디버깅 추가(2026-01-28)
+// 로그인 시작 시 /Android/data/<pkg>/files/WASAP 아래 하위폴더가 생성되지 않는 현상 확인.
+// mkdirs() 성공/실패 및 parent 상태를 로그로 출력해 실패 원인을 빠르게 특정하기 위함.
     public static void ensureAllWASAPFolders(Context ctx) {
-        // A10+일 경우 앱 전용 루트 먼저 만들어 둠
         ensureAppExternalBase(ctx);
 
-        // 최상위
         File base = getBaseDir();
-        if (!base.exists()) base.mkdirs();
+        if (!base.exists()) {
+            boolean ok = base.mkdirs();
+            Log.e("WASAP_DIR", "mkdir base ok=" + ok + " path=" + base.getAbsolutePath());
+        } else {
+            Log.e("WASAP_DIR", "base exists path=" + base.getAbsolutePath()
+                    + " isDir=" + base.isDirectory() + " canWrite=" + base.canWrite());
+        }
 
-        // 하위 7개
         File[] children = new File[] {
                 getInputDir(), getOutputDir(), getPictureDir(), getCameraDir(),
                 getSignDir(), getBackupsDir(), getConsumedDir(), getAutoBackupDir(), getMeterPhotoDir()
         };
+
         for (File f : children) {
-            if (!f.exists()) {
-                //noinspection ResultOfMethodCallIgnored
-                f.mkdirs();
+            if (f.exists()) {
+                Log.e("WASAP_DIR", "exists " + f.getName() + " isDir=" + f.isDirectory());
+                continue;
+            }
+
+            boolean ok = f.mkdirs();
+            Log.e("WASAP_DIR", "mkdir " + f.getName() + " ok=" + ok + " path=" + f.getAbsolutePath());
+
+            // ✅ 실패하면 “왜 실패했는지” 제일 흔한 원인 찍기
+            if (!ok) {
+                File parent = f.getParentFile();
+                Log.e("WASAP_DIR", "FAIL " + f.getName()
+                        + " parentExists=" + (parent != null && parent.exists())
+                        + " parentIsDir=" + (parent != null && parent.isDirectory())
+                        + " parentCanWrite=" + (parent != null && parent.canWrite()));
             }
         }
     }
+
     @SuppressLint("SdCardPath")
     public static String BACKUP_DB_INPUT_PATH() {
         return new File(getInputDir(), DbHelper._DB_NAME).getPath();
